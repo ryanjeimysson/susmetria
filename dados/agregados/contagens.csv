@@ -1,0 +1,16 @@
+grupo,n,dimensao
+2-7,1252.0,intervalo
+8-14,1288.0,intervalo
+15-30,2074.0,intervalo
+31-90,4303.0,intervalo
+91-180,3738.0,intervalo
+181-365,3753.0,intervalo
+mais de 365,4296.0,intervalo
+2022,442.0,Dapagliflozina
+2023,1188.0,Dapagliflozina
+2024,3064.0,Dapagliflozina
+2025,5107.0,Dapagliflozina
+2022,1240.0,Sacubitril-valsartana
+2023,2545.0,Sacubitril-valsartana
+2024,3488.0,Sacubitril-valsartana
+2025,4145.0,Sacubitril-valsartana

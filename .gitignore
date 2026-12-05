@@ -1,0 +1,11 @@
+# Dados da Nexus não podem ser redistribuídos: só os totais vão para o repositório
+dados/*
+!dados/agregados/
+*.parquet
+*.dbc
+.venv/
+web/node_modules/
+web/dist/
+__pycache__/
+.DS_Store
+.claude/
