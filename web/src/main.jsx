@@ -14,7 +14,7 @@ const PAGINAS = [
   ["visao", "fa-table-cells-large", "Visão Geral", VisaoGeral],
   ["perfis", "fa-users", "Perfis de Vulnerabilidade", Perfis],
   ["trajetorias", "fa-route", "Trajetórias Assistenciais", Trajetorias],
-  ["mapa", "fa-map", "Mapa de Oportunidades", Oportunidades],
+  ["mapa", "fa-map", "Variação Regional", Oportunidades],
   ["preditiva", "fa-brain", "Inteligência Preditiva", Preditiva],
   ["metodologia", "fa-book-open", "Metodologia", Metodologia],
 ];

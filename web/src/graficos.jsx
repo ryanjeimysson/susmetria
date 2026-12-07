@@ -188,32 +188,34 @@ export function Rosca({ partes }) {
   );
 }
 
-/* Mapa por estado: cor = taxa de reinternação; cinza = oculto. */
-const ESCALA = ["#DCE8FD", "#A9C6F8", "#6B9BF0", "#1460E6", "#0A3A8F"];
+/* Mapa por estado: só ganha cor o estado cujo IC 95% exclui a média; o resto fica neutro. */
+export const CORES_UF = { acima: "#E5484D", abaixo: "#1460E6", sem: "#C9D6E8", oculto: "#EEF1F5" };
+export const classeUf = (l, media) => (l?.taxa == null ? "oculto" : l.ic_inf > media ? "acima" : l.ic_sup < media ? "abaixo" : "sem");
+
 export function Mapa({ mapa, linhas, media }) {
   const porUf = Object.fromEntries(linhas.map((l) => [l.grupo, l]));
-  const taxas = linhas.filter((l) => l.taxa != null).map((l) => l.taxa);
-  const min = Math.min(...taxas), max = Math.max(...taxas);
-  const cor = (t) => (t == null ? "#E3E8EE" : ESCALA[Math.min(4, Math.floor(((t - min) / (max - min)) * 5))]);
-  const faixa = (i) => porcento(min + ((max - min) * i) / 5);
+  const texto = { acima: "IC 95% acima da média", abaixo: "IC 95% abaixo da média", sem: "IC 95% inclui a média: diferença pode ser acaso" };
   return (
     <div className="mapa">
       <svg viewBox={`0 0 ${mapa.largura} ${mapa.altura}`} role="img" aria-label="Mapa da reinternação por estado">
         {Object.entries(mapa.estados).map(([uf, e]) => {
-          const l = porUf[uf];
-          const dica = l?.taxa == null
+          const l = porUf[uf], c = classeUf(l, media);
+          const dica = c === "oculto"
             ? `${uf}\nOculto: poucos casos`
-            : `${uf}\n${porcento(l.taxa)} voltaram em 30 dias\n${numero(l.reint)} de ${numero(l.n)} pessoas\nIC 95%: ${porcento(l.ic_inf)} a ${porcento(l.ic_sup)}\n${l.taxa > media ? "Acima" : "Abaixo"} da média (${porcento(media)})`;
-          return <path key={uf} d={e.d} style={{ fill: cor(l?.taxa) }} data-dica={dica} className="uf" />;
+            : `${uf}\n${porcento(l.taxa)} voltaram em 30 dias\n${numero(l.reint)} de ${numero(l.n)} pessoas\nIC 95%: ${porcento(l.ic_inf)} a ${porcento(l.ic_sup)}\n${texto[c]} (${porcento(media)})`;
+          return <path key={uf} d={e.d} style={{ fill: CORES_UF[c] }} data-dica={dica} className="uf" />;
         })}
-        {Object.entries(mapa.estados).map(([uf, e]) => (
-          <text key={uf} x={e.x} y={e.y}
-                className={`sigla${["DF", "SE", "AL", "RN", "PB", "ES", "RJ"].includes(uf) ? " pequena" : ""}${[ESCALA[3], ESCALA[4]].includes(cor(porUf[uf]?.taxa)) ? " clara" : ""}`}>{uf}</text>
-        ))}
+        {Object.entries(mapa.estados).map(([uf, e]) => {
+          const c = classeUf(porUf[uf], media);
+          return <text key={uf} x={e.x} y={e.y}
+                       className={`sigla${["DF", "SE", "AL", "RN", "PB", "ES", "RJ"].includes(uf) ? " pequena" : ""}${c === "acima" || c === "abaixo" ? " clara" : ""}`}>{uf}</text>;
+        })}
       </svg>
       <div className="legenda">
-        {ESCALA.map((c, i) => <span key={c}><i style={{ background: c }} />{faixa(i)} a {faixa(i + 1)}</span>)}
-        <span><i style={{ background: "#E3E8EE" }} />oculto</span>
+        <span><i style={{ background: CORES_UF.acima }} />Acima da média (IC 95% exclui {porcento(media)})</span>
+        <span><i style={{ background: CORES_UF.abaixo }} />Abaixo da média (IC 95% exclui {porcento(media)})</span>
+        <span><i style={{ background: CORES_UF.sem }} />Sem diferença clara</span>
+        <span><i style={{ background: CORES_UF.oculto }} />oculto</span>
       </div>
     </div>
   );

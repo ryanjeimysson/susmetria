@@ -193,6 +193,8 @@ header .fonte-topo + em { margin-left: 0; }
 .taxa-barra span { position: relative; display: inline-block; width: 70px; height: 8px; margin-right: 8px; background: #EEF2F7; border-radius: 4px; vertical-align: middle; }
 .taxa-barra i { position: absolute; left: 0; top: 0; bottom: 0; background: #1460E6; border-radius: 4px; }
 .tabela-uf tr.acima .taxa-barra i { background: #E5484D; }
+.tabela-uf tr.sem .taxa-barra i { background: #A9BCD6; }
+.tabela-uf tr.abaixo td:first-child { color: #1460E6; }
 .taxa-barra b { position: absolute; top: -3px; bottom: -3px; border-left: 1.5px dashed #012032; }
 @media (max-width: 1000px) { .mapa-estados { grid-template-columns: 1fr; } .lista-uf { max-height: none; } }
 .lista-uf td, .lista-uf th { white-space: nowrap; padding: 7px 8px; }
@@ -205,3 +207,7 @@ header .fonte-topo + em { margin-left: 0; }
 .legenda-uf i.vermelho { background: #E5484D; }
 .legenda-uf i.azul { background: #1460E6; }
 .legenda-uf small { flex-basis: 100%; color: #6B7A8C; font-size: 12px; }
+.legenda-uf i.neutro { background: #A9BCD6; }
+.limites { margin: 4px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.5; color: #3B4A5C; }
+.limites li { margin-bottom: 6px; }
+.limites b { color: var(--navy); }

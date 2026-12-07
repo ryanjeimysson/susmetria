@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AZUL, TEAL, CLARO, LARANJA, numero, porcento, Contar, Cartao, Kpi, Colunas, Barras, Linhas, Rosca, Mapa, Roc } from "./graficos";
+import { AZUL, TEAL, CLARO, LARANJA, numero, porcento, Contar, Cartao, Kpi, Colunas, Barras, Linhas, Rosca, Mapa, Roc, classeUf } from "./graficos";
 
 const FAIXAS = ["18-39", "40-49", "50-59", "60-69", "70-79", "80+"];
 const REGIOES = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"];
@@ -352,16 +352,17 @@ export function Oportunidades({ dados }) {
   );
   return (
     <>
-      <Titulo titulo="Mapa de Oportunidades" sub="Visualize diferenças regionais e identifique padrões que merecem investigação." />
+      <Titulo titulo="Variação regional" sub="Visualize diferenças regionais e identifique padrões que merecem investigação." />
+      <p className="info"><i className="fa-solid fa-circle-info" />O mapa gera hipóteses; não mostra onde intervir. A diferença entre estados pode refletir a cobertura do pareamento da Nexus, e não só a assistência.</p>
       <Cartao titulo="Reinternação por estado" sub="Estado de residência · passe o mouse no mapa"
-              nota={`Estados com menos de 10 casos ficam ocultos (${perfis.filter((p) => p.dimensao === "Estado" && p.taxa == null).map((p) => p.grupo).join(", ")}). Linha tracejada = média da coorte (${porcento(media)}). IC 95% de Wilson.`}>
+              nota={`Estados com menos de 10 casos ficam ocultos (${perfis.filter((p) => p.dimensao === "Estado" && p.taxa == null).map((p) => p.grupo).join(", ")}). Cor só quando o IC 95% exclui a média; a estimativa pontual sozinha (ex.: MA, PA) não basta. Linha tracejada = média da coorte (${porcento(media)}). IC 95% de Wilson.`}>
         <div className="mapa-estados">
           <Mapa mapa={mapa} linhas={dim("Estado")} media={media} />
           <div className="coluna-uf"><div className="lista-uf">
             <table className="tabela-uf">
               <thead><tr><th>UF</th><th>n</th><th>Taxa</th><th>IC 95%</th></tr></thead>
               <tbody>{(() => { const est = dim("Estado"); const max = est[0]?.taxa || 1; return est.map((l) => (
-                <tr key={l.grupo} className={l.taxa > media ? "acima" : ""}>
+                <tr key={l.grupo} className={classeUf(l, media)}>
                   <td>{l.grupo}</td><td>{numero(l.n)}</td>
                   <td className="taxa-barra"><span><i style={{ width: `${(100 * l.taxa) / max}%` }} /><b style={{ left: `${(100 * media) / max}%` }} /></span>{porcento(l.taxa)}</td>
                   <td>{porcento(l.ic_inf)}–{porcento(l.ic_sup)}</td>
@@ -369,19 +370,30 @@ export function Oportunidades({ dados }) {
             </table>
           </div>
           <p className="legenda-uf">
-            <span><i className="vermelho" />Acima da média da coorte ({porcento(media)})</span>
-            <span><i className="azul" />Igual ou abaixo da média</span>
-            <small>Se o IC 95% do estado inclui {porcento(media)}, a diferença pode ser acaso.</small>
+            <span><i className="vermelho" />IC 95% acima da média ({porcento(media)})</span>
+            <span><i className="azul" />IC 95% abaixo da média</span>
+            <span><i className="neutro" />IC 95% inclui a média</span>
+            <small>Só ganha cor o estado cujo IC 95% exclui {porcento(media)}. Com ~20 estados comparados, algum pode sair diferente por acaso.</small>
           </p></div>
         </div>
       </Cartao>
       <div className="grade">
         <Cartao titulo="Reinternação por região">{barras(dim("Região"))}</Cartao>
-        <Cartao titulo="Registro de remédios por região" nota="Registro no SUS (APAC), não uso real.">
+        <Cartao titulo="Registro de remédios por região" nota="Registro no SUS (APAC), não uso real nem prescrição.">
           <Colunas categorias={REGIOES} formato={porcento}
                    series={[["Dapagliflozina", AZUL], ["Sacubitril-valsartana", TEAL]].map(([nome, cor]) => ({ nome, cor, valores: REGIOES.map((g) => remedios.find((x) => x.dimensao === nome && x.grupo === g)?.taxa) }))} />
         </Cartao>
       </div>
+      <Cartao titulo="Como ler esta aba" sub="Limitações antes de comparar reinternação e remédios por região">
+        <ol className="limites">
+          <li><b>Falácia ecológica.</b> Região que registra mais remédio e reinterna menos não mostra que o paciente tratado reinternou menos.</li>
+          <li><b>Não sabemos quem deveria receber.</b> O sacubitril-valsartana é indicado sobretudo na IC com fração de ejeção reduzida (coração que bombeia mal, medido no ecocardiograma). A dapagliflozina serve à IC com qualquer fração de ejeção, mas também ao diabetes e à doença renal. Sem ecocardiograma na base, não dá para contar os elegíveis nem afirmar subuso.</li>
+          <li><b>APAC é acesso, não prescrição.</b> Depende de laudo, cadastro e farmácia do componente especializado. Diferença entre regiões pode ser burocracia ou oferta; compra fora do SUS não aparece.</li>
+          <li><b>Viés de indicação.</b> Quem consegue APAC costuma ser seguido em ambulatório especializado, o que por si só já reduz reinternação.</li>
+          <li><b>Estimativa pontual engana.</b> MA (19,5%) e PA (19,0%) parecem os piores, mas os IC 95% incluem a média. Com ~20 estados, algum sai diferente por acaso; por isso só colorimos quem tem IC que exclui a média.</li>
+          <li><b>Cobertura do pareamento.</b> Diferença regional pode refletir onde a Nexus conseguiu parear mais registros.</li>
+        </ol>
+      </Cartao>
     </>
   );
 }
