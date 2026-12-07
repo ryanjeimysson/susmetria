@@ -1,0 +1,26 @@
+SUSmetria — Tabela de grupos clínicos de CID-10 (versão da final)
+Fechada e publicada antes de rodar a associação com a reinternação.
+
+Regras:
+- Grupos mutuamente exclusivos, aplicados nesta ordem: o primeiro que casar vence. O que não casar = Outros.
+- Aplicada ao CID principal.
+- Histórico de 365 dias (preditores): internação prévia por grupo só do SIH (motivo de internação);
+  acompanhamento especializado por grupo só do SIA, como sim/não (não contagem: a APAC mensal infla).
+- Motivo da reinternação (2–30 dias): os grupos só descrevem o desfecho, não entram como preditores.
+- Síndrome edemigênica é limitação declarada: o edema pode ser cardíaco, renal ou de volemia;
+  o grupo reflete o CID declarado no atendimento, não um esclarecimento diagnóstico que o registro não dá.
+
+Ordem | Grupo | CIDs
+ 1 | Insuficiência cardíaca | I50, I11.0, I13.0, I13.2, I42–I43
+ 2 | Síndrome edemigênica | J81, R60, E87.7, N17, N18–N19
+ 3 | Infecciosas | A00–B99, J09–J22, J44.0, J85–J86, N10, N30.0, N39.0, L00–L08
+ 4 | Coronariana | I20–I25
+ 5 | Arritmias e condução | I44–I49
+ 6 | Valvopatias | I05–I09, I34–I39
+ 7 | Hipertensão | I10, I12, I15
+ 8 | Diabetes e complicações | E10–E14, E16.0–E16.2
+ 9 | Sangramento | K92.0–K92.2, K25–K28 (.0, .2, .4, .6), I85.0, D62
+10 | Cerebrovascular | I60–I69, G45
+11 | Tromboembolismo | I26, I80–I82
+12 | DPOC | J44 (exceto J44.0)
+--  | Outros | demais códigos
