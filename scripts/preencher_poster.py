@@ -182,7 +182,7 @@ caixa((1642, 2552, 2270, 2740),
 # ---- discussão e limitações
 limpar((1642, 2005, 2270, 2242))
 caixa((1642, 2005, 2262, 2335),
-      f"Desfecho por qualquer causa: no Medicare, 35,2% das reinternações após IC foram por IC¹; aqui, {pc(MV['Insuficiência cardíaca (I50)']['pct'])}%. "
+      f"Reinternações: IC {pc(MV['Insuficiência cardíaca (I50)']['pct'])}%, infecção {pc(MV['Pneumonia/infecção respiratória (J09–J18, J20–J22)']['pct'] + MV['Infecção urinária/sepse (N10, N39.0, A40–A41)']['pct'])}%, isquemia {pc(MV['Isquemia coronariana (I20–I25)']['pct'])}%; no Medicare, IC 35,2%¹. "
       "Comorbidades vêm só do CID principal (sem secundário nem atenção básica) e não medem prevalência (BREATHE: HAS 70,8%, DM 34%²). "
       f"Sem SIM, óbito após a alta conta como sem reinternação: {pc(d['taxa'])}% tende a estar subestimado. "
       "A Nexus é coorte selecionada; diferenças regionais podem refletir o pareamento.", 24, NAVY, min_tam=16, entrelinha=1.25)

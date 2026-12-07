@@ -166,7 +166,7 @@ html = f"""<!DOCTYPE html>
           <p class="nota" style="margin-top:12px">Associação, não causa (IC 95% de Wilson; RR contra nenhuma). Dashboard interativo: <a href="{URL}">{URL}</a></p>
         </section>
         <section><h2><b>6</b>Discussão e limitações</h2>
-          <p>Desfecho por qualquer causa: no Medicare, 35,2% das reinternações após IC foram por IC¹; aqui, {pc(MV['Insuficiência cardíaca (I50)']['pct'])}%.
+          <p>Reinternações: IC {pc(MV['Insuficiência cardíaca (I50)']['pct'])}%, infecção {pc(MV['Pneumonia/infecção respiratória (J09–J18, J20–J22)']['pct'] + MV['Infecção urinária/sepse (N10, N39.0, A40–A41)']['pct'])}%, isquemia {pc(MV['Isquemia coronariana (I20–I25)']['pct'])}%; no Medicare, IC 35,2%¹.
           Comorbidades vêm só do CID principal (sem secundário nem atenção básica) e não medem prevalência (BREATHE: HAS 70,8%, DM 34%²).
           Sem SIM, óbito após a alta conta como sem reinternação: {pc(d['taxa'])}% tende a estar subestimado.
           A Nexus é coorte selecionada; diferenças regionais podem refletir o pareamento.</p>
