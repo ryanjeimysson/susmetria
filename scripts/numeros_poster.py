@@ -10,6 +10,8 @@ import pandas as pd
 import pyarrow.compute as pc
 import pyarrow.dataset as ds
 
+from grupos_cid import CURTO, NOMES, agrupar, grupo_clinico, tabela_publicada
+
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA, SAIDA = RAIZ / "dados" / "nexus", RAIZ / "dados" / "agregados" / "poster.json"
 REGIAO = {"1": "Norte", "2": "Nordeste", "3": "Sudeste", "4": "Sul", "5": "Centro-Oeste"}
@@ -68,15 +70,24 @@ previas = previas[(previas["saida"] < previas["entrada"]) & (previas["entrada_pr
 c["previas"] = c["patient_id"].map(previas.groupby("patient_id").size()).fillna(0).astype(int)
 motivo_prev = previas.merge(ep[["patient_id", "entrada", "cid"]], left_on=["patient_id", "entrada_prev"],
                             right_on=["patient_id", "entrada"], how="left")["cid"]
-hist = eventos.to_table(columns=["patient_id", "dt_atend", "grupo_cardiometabolico"],
-                        filter=ds.field("patient_id").isin(ic) & ds.field("grupo_cardiometabolico").isin(
-                            ["E10-E14", "I10-I15", "I20-I25"])).to_pandas()
-hist = hist.merge(c[["patient_id", "entrada"]], on="patient_id")
-hist["data"] = pd.to_datetime(hist["dt_atend"])
-mes = hist["entrada"].dt.to_period("M").dt.to_timestamp()
-hist = hist[(hist["data"] >= hist["entrada"] - pd.Timedelta(days=365)) & (hist["data"] < mes)]
-for nome, grupo in [("dm", "E10-E14"), ("has", "I10-I15"), ("dic", "I20-I25")]:
-    c[nome] = c["patient_id"].isin(hist.loc[hist["grupo_cardiometabolico"] == grupo, "patient_id"])
+# internação prévia por grupo: só SIH (CID principal do episódio prévio = motivo de internação)
+grupo_prev = previas.merge(ep[["patient_id", "entrada", "cid"]], left_on=["patient_id", "entrada_prev"],
+                           right_on=["patient_id", "entrada"], how="left", suffixes=("", "_ep"))
+grupo_prev["grupo"] = agrupar(grupo_prev["cid"])
+for nome in NOMES:
+    c["sih_" + CURTO[nome]] = c["patient_id"].isin(grupo_prev.loc[grupo_prev["grupo"] == nome, "patient_id"])
+# acompanhamento especializado por grupo: só SIA, sim/não (a APAC mensal infla contagens)
+sia = eventos.to_table(columns=["patient_id", "dt_atend", "cidpri"],
+                       filter=(ds.field("base") != "sih_sp") & ds.field("patient_id").isin(ic)).to_pandas()
+sia = sia[sia["cidpri"] != "000"].merge(c[["patient_id", "entrada"]], on="patient_id")
+sia["data"] = pd.to_datetime(sia["dt_atend"], errors="coerce")
+mes = sia["entrada"].dt.to_period("M").dt.to_timestamp()
+sia = sia[(sia["data"] >= sia["entrada"] - pd.Timedelta(days=365)) & (sia["data"] < mes)]
+sia["grupo"] = agrupar(sia["cidpri"])
+for nome in NOMES:
+    c["sia_" + CURTO[nome]] = c["patient_id"].isin(sia.loc[sia["grupo"] == nome, "patient_id"])
+c["sia_qualquer"] = c["patient_id"].isin(sia["patient_id"])
+c["dm"], c["has"], c["dic"] = c["sia_DM"], c["sia_HAS"], c["sia_DIC"]
 cod = c["munpac"].astype(str).str[:2]
 c["regiao"] = cod.where(cod.isin(UFS)).str[:1].map(REGIAO).fillna("Não informada")
 c["fem"] = c["sexo"] == "FEMININO"
@@ -90,35 +101,10 @@ def wilson(k, n, z=1.96):
     return centro - m, centro + m
 
 
-def grupo_cid(cid):
-    """Agrupamento proposto pela mentoria (inspirado no OPTIMIZE-HF); não é classificação validada."""
-    c3, c4 = str(cid)[:3], str(cid)[:4]
-    if c3 == "I50": return "Insuficiência cardíaca (I50)"
-    if "J09" <= c3 <= "J18" or "J20" <= c3 <= "J22": return "Pneumonia/infecção respiratória (J09–J18, J20–J22)"
-    if c3 == "J44": return "DPOC exacerbada (J44)"
-    if "I20" <= c3 <= "I25": return "Isquemia coronariana (I20–I25)"
-    if "I47" <= c3 <= "I49": return "Arritmia (I47–I49)"
-    if "N17" <= c3 <= "N19": return "Doença renal (N17–N19)"
-    if "I10" <= c3 <= "I15": return "Hipertensão (I10–I15)"
-    if c3 == "N10" or c4 == "N390" or c3 in ("A40", "A41"): return "Infecção urinária/sepse (N10, N39.0, A40–A41)"
-    if "E10" <= c3 <= "E14": return "Diabetes (E10–E14)"
-    if "I60" <= c3 <= "I69": return "AVC (I60–I69)"
-    return "Outros"
-
-
 NOME_CID = lin.assign(c3=lin["cidpri"].str[:3]).dropna(subset=["nm_cidpri"]).drop_duplicates("c3").set_index("c3")["nm_cidpri"]
 
 
-def grupo_cid_sens(cid):
-    """Sensibilidade sugerida pela mentoria: J81 e I42 em IC, I44 em arritmia (I44–I49), A49 em infecção."""
-    c3 = str(cid)[:3]
-    if c3 in ("J81", "I42"): return "Insuficiência cardíaca (I50)"
-    if c3 == "I44": return "Arritmia (I47–I49)"
-    if c3 == "A49": return "Infecção urinária/sepse (N10, N39.0, A40–A41)"
-    return grupo_cid(cid)
-
-
-def motivos(serie, agrupar=grupo_cid):
+def motivos(serie, agrupar=grupo_clinico):
     cont = serie.map(agrupar).value_counts()
     tot = int(cont.sum())
     # menos de 10 vai para "Outros" (supressão)
@@ -139,26 +125,65 @@ def coluna(d):
                   | {"previas1": [float(x) for x in wilson(int((d["previas"] >= 1).sum()), len(d))]}}
 
 
-# regressão logística ajustada (mínimos quadrados reponderados, só numpy)
-X = pd.DataFrame({"const": 1.0, "Idade (a cada 10 anos)": (c["idade"] - 65) / 10, "Sexo feminino": c["fem"] * 1.0,
-                  "Diabetes": c["dm"] * 1.0, "Hipertensão": c["has"] * 1.0, "Doença isquêmica": c["dic"] * 1.0,
-                  "Internação prévia (≥1)": (c["previas"] >= 1) * 1.0, "Internada em 2024": (c["ano"] == 2024) * 1.0})
-for r in ["Norte", "Nordeste", "Centro-Oeste", "Sul"]:
-    X["Região " + r + " (ref. Sudeste)"] = (c["regiao"] == r) * 1.0
+def logistica(X, y):
+    """Regressão logística por mínimos quadrados reponderados (só numpy)."""
+    A, beta = X.values, np.zeros(X.shape[1])
+    for _ in range(50):
+        p = 1 / (1 + np.exp(-A @ beta))
+        info = A.T @ (A * (p * (1 - p))[:, None])
+        passo = np.linalg.solve(info, A.T @ (y - p))
+        beta += passo
+        if np.abs(passo).max() < 1e-9:
+            break
+    ep_ = np.sqrt(np.diag(np.linalg.inv(info)))
+    return {k: {"or": float(np.exp(b)), "ic_inf": float(np.exp(b - 1.96 * s)), "ic_sup": float(np.exp(b + 1.96 * s))}
+            for k, b, s in zip(X.columns, beta, ep_) if k != "const"}
+
+
+def base_X():
+    X = pd.DataFrame({"const": 1.0, "Idade (a cada 10 anos)": (c["idade"] - 65) / 10, "Sexo feminino": c["fem"] * 1.0,
+                      "Internada em 2024": (c["ano"] == 2024) * 1.0})
+    for r in ["Norte", "Nordeste", "Centro-Oeste", "Sul"]:
+        X["Região " + r + " (ref. Sudeste)"] = (c["regiao"] == r) * 1.0
+    return X
+
+
 y = c["reint"].astype(float).values
-A = X.values
-beta = np.zeros(A.shape[1])
-for _ in range(25):
-    p = 1 / (1 + np.exp(-A @ beta))
-    W = p * (1 - p)
-    info = A.T @ (A * W[:, None])
-    passo = np.linalg.solve(info, A.T @ (y - p))
-    beta += passo
-    if np.abs(passo).max() < 1e-9:
-        break
-ep_ = np.sqrt(np.diag(np.linalg.inv(info)))
-ajust = {k: {"or": float(np.exp(b)), "ic_inf": float(np.exp(b - 1.96 * s)), "ic_sup": float(np.exp(b + 1.96 * s))}
-         for k, b, s in zip(X.columns, beta, ep_) if k != "const"}
+# modelo principal: internação prévia (SIH) + acompanhamento SIA por DM, HAS e DIC (sim/não)
+X = base_X()
+X["Internação prévia (≥1)"] = (c["previas"] >= 1) * 1.0
+X["Acompanhamento DM (SIA)"], X["Acompanhamento HAS (SIA)"], X["Acompanhamento DIC (SIA)"] = c["dm"] * 1.0, c["has"] * 1.0, c["dic"] * 1.0
+ajust = logistica(X, y)
+
+# modelo por grupo: internação prévia por grupo (SIH) + acompanhamento por grupo (SIA); grupos com 50+ expostos
+X2 = base_X()
+for nome in NOMES:
+    for fonte, rot in [("sih", "Internação prévia por {} (SIH)"), ("sia", "Acompanhamento por {} (SIA)")]:
+        col = c[fonte + "_" + CURTO[nome]]
+        if col.sum() >= 50 and c.loc[col, "reint"].sum() >= 10:
+            X2[rot.format(CURTO[nome])] = col * 1.0
+ajust_grupos = logistica(X2, y)
+
+
+def por_grupo():
+    linhas = []
+    for nome in NOMES:
+        for fonte in ["sih", "sia"]:
+            col = c[fonte + "_" + CURTO[nome]]
+            ne, ke = int(col.sum()), int(c.loc[col, "reint"].sum())
+            nn, kn = int((~col).sum()), int(c.loc[~col, "reint"].sum())
+            rot = ("Internação prévia por {} (SIH)" if fonte == "sih" else "Acompanhamento por {} (SIA)").format(CURTO[nome])
+            if ne < 10 or ke < 10 or ne - ke < 10:
+                linhas.append({"grupo": nome, "curto": CURTO[nome], "fonte": fonte.upper(), "rotulo": rot, "n": None})
+                continue
+            rr = (ke / ne) / (kn / nn)
+            se = np.sqrt(1 / ke - 1 / ne + 1 / kn - 1 / nn)
+            linhas.append({"grupo": nome, "curto": CURTO[nome], "fonte": fonte.upper(), "rotulo": rot, "n": ne,
+                           "prevalencia": ne / len(c), "taxa": ke / ne, "taxa_ic": [float(x) for x in wilson(ke, ne)],
+                           "taxa_sem": kn / nn, "rr": rr, "rr_ic": [float(np.exp(np.log(rr) - 1.96 * se)), float(np.exp(np.log(rr) + 1.96 * se))],
+                           "or_ajustado": ajust_grupos.get(rot)})
+    return linhas
+
 
 k, n = int(c["reint"].sum()), len(c)
 saida = {
@@ -175,8 +200,9 @@ saida = {
                   for g, m in [("0", c["previas"] == 0), ("1", c["previas"] == 1), ("2+", c["previas"] >= 2)]},
     "motivo_reinternacao": motivos(motivo_volta),
     "motivo_internacao_previa": motivos(motivo_prev),
-    "motivo_reinternacao_sens": motivos(motivo_volta, grupo_cid_sens),
-    "motivo_internacao_previa_sens": motivos(motivo_prev, grupo_cid_sens),
+    "tabela_cids": tabela_publicada(),
+    "por_grupo": por_grupo(), "ajustado_grupos": ajust_grupos,
+    "sia_qualquer": float(c["sia_qualquer"].mean()),
     "primeiro_evento_base": str(lin["entrada"].min().date()),
     "regiao_nao_informada": int((c["regiao"] == "Não informada").sum()), "ajustado": ajust,
 }

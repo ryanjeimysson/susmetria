@@ -125,7 +125,7 @@ export function VisaoGeral({ dados, filtro, setFiltro }) {
       </div>
 
       <div className="grade">
-        <Cartao titulo="Registro de comorbidades*" sub="% dos pacientes" nota="*CID principal em registro ambulatorial ou hospitalar (SIA/SIH) nos 365 dias anteriores: não é prevalência; a presença real das doenças é bem maior.">
+        <Cartao titulo="Acompanhamento especializado* (SIA)" sub="% dos pacientes com registro ambulatorial do grupo" nota="*CID principal em registro ambulatorial (SIA) nos 365 dias anteriores, sim/não: mostra quem é tratado no SUS especializado por aquilo (APAC, procedimento), não é prevalência; a presença real das doenças é bem maior.">
           <Barras categorias={COMORBIDADES} series={[{ nome: "Pacientes", cor: AZUL, valores: COMORBIDADES.map((c) => div(n(s["c_" + c].sim), n(total))) }]} />
         </Cartao>
         <Cartao titulo="Reinternação por região" sub="% que voltou em 30 dias">
@@ -285,7 +285,7 @@ export function Trajetorias({ dados, filtro, setFiltro }) {
         <h2>Motivo das internações</h2>
         <div className="grade">
           {[["motivo_reinternacao", "Por que voltaram (reinternação em 30 dias)", "internações de retorno (uma por paciente)"],
-            ["motivo_internacao_previa", "Internações nos 365 dias anteriores", "internações, não pacientes: quem internou três vezes conta três"]].map(([k, t, unidade]) => {
+            ["motivo_internacao_previa", "Internações nos 365 dias anteriores (SIH)", "internações, não pacientes: quem internou três vezes conta três"]].map(([k, t, unidade]) => {
             const m = dados.poster[k];
             const gs = Object.entries(m.grupos).sort((a, b) => (a[0] === "Outros") - (b[0] === "Outros") || b[1].n - a[1].n);
             return (
@@ -297,16 +297,26 @@ export function Trajetorias({ dados, filtro, setFiltro }) {
             );
           })}
         </div>
-        <Cartao titulo="Análise de sensibilidade do agrupamento" sub="Mesmos CIDs, duas versões lado a lado"
-                nota="Sensibilidade: J81 (edema pulmonar) e I42 (cardiomiopatias) contados como IC; I44 (bloqueio AV) como arritmia (faixa I44–I49); A49 (infecção bacteriana) como infecção. Mover o J81 para IC é uma suposição, por isso a versão principal continua sendo a da esquerda.">
-          <table className="tabela-uf"><thead><tr><th>Grupo</th><th>Reinternação: principal</th><th>Reinternação: sensibilidade</th><th>Ano anterior: principal</th><th>Ano anterior: sensibilidade</th></tr></thead>
-            <tbody>{Object.keys(dados.poster.motivo_reinternacao.grupos).sort((a, b) => (a === "Outros") - (b === "Outros") || dados.poster.motivo_reinternacao.grupos[b].n - dados.poster.motivo_reinternacao.grupos[a].n).map((g) => {
-              const v = (k) => dados.poster[k].grupos[g];
-              const cel = (k) => v(k) ? porcento(v(k).pct) : "—";
-              return <tr key={g}><td>{g}</td><td>{cel("motivo_reinternacao")}</td><td>{cel("motivo_reinternacao_sens")}</td><td>{cel("motivo_internacao_previa")}</td><td>{cel("motivo_internacao_previa_sens")}</td></tr>;
-            })}</tbody></table>
+        <Cartao titulo="Histórico de 365 dias por grupo clínico (preditores)" sub="Internação prévia só do SIH · acompanhamento especializado só do SIA (sim/não)"
+                nota={`SIH = motivo de uma internação (evento clínico). SIA = justificativa de cobrança de procedimento ou remédio de alto custo (ex.: N18 da diálise, I50 da dispensação de sacubitril): mostra que a pessoa é tratada no SUS especializado por aquilo, não que adoeceu naquele mês. Por isso o SIA entra como sim/não, nunca como contagem. Reinternação = % de quem tinha o registro que voltou em 30 dias. OR ajustado por idade, sexo, ano, região e todos os grupos da tabela com 50+ expostos. Células com menos de 10 ocultas (—). Média da coorte: ${porcento(dados.poster.taxa)}.`}>
+          <div className="rolar"><table className="tabela-uf tabela-grupos"><thead>
+            <tr><th rowSpan="2">Grupo</th><th colSpan="3">Internação prévia (SIH)</th><th colSpan="3">Acompanhamento especializado (SIA)</th></tr>
+            <tr><th>Pacientes</th><th>Reinternação</th><th>OR ajustado (IC 95%)</th><th>Pacientes</th><th>Reinternação</th><th>OR ajustado (IC 95%)</th></tr></thead>
+            <tbody>{dados.poster.tabela_cids.map((t) => {
+              const cel = (f) => { const l = dados.poster.por_grupo.find((x) => x.grupo === t.grupo && x.fonte === f);
+                if (!l?.n) return [<td key="a">—</td>, <td key="b">—</td>, <td key="c">—</td>];
+                const o = l.or_ajustado, sig = o && (o.ic_inf > 1 || o.ic_sup < 1);
+                return [<td key="a">{numero(l.n)} <small>({porcento(l.prevalencia)})</small></td>, <td key="b">{porcento(l.taxa)}</td>,
+                        <td key="c" className={sig ? (o.or > 1 ? "sig-alto" : "sig-baixo") : ""}>{o ? `${d2(o.or)} (${d2(o.ic_inf)}–${d2(o.ic_sup)})` : "—"}</td>]; };
+              return <tr key={t.grupo}><td>{t.grupo}</td>{cel("SIH")}{cel("SIA")}</tr>; })}</tbody></table></div>
         </Cartao>
-        <p className="info"><i className="fa-solid fa-circle-info" />O desfecho é reinternação por qualquer causa: no Medicare, só 35,2% das reinternações em 30 dias após IC foram pela própria IC (Dharmarajan et al., JAMA 2013). O agrupamento é uma proposta da mentoria inspirada nos precipitantes do OPTIMIZE-HF (Fonarow et al., 2008), não uma classificação validada. O CID principal indica o motivo registrado, não garante a causa real.</p>
+        <Cartao titulo="Tabela de grupos clínicos de CID-10" sub="Fechada e publicada antes de rodar a associação · mutuamente exclusivos, nesta ordem (o primeiro que casar vence)"
+                nota="Aplicada ao CID principal. Grupos do histórico de 365 dias são preditores; grupos do motivo da reinternação só descrevem o desfecho. Síndrome edemigênica é limitação declarada: o edema pode ser cardíaco, renal ou de volemia, e o grupo reflete o CID declarado no atendimento, não um esclarecimento diagnóstico que o registro não consegue dar.">
+          <table className="tabela-uf"><thead><tr><th>#</th><th>Grupo</th><th>CIDs</th></tr></thead>
+            <tbody>{dados.poster.tabela_cids.map((t) => <tr key={t.ordem}><td>{t.ordem}</td><td>{t.grupo}</td><td>{t.cids}</td></tr>)}
+              <tr><td>—</td><td>Outros</td><td>demais códigos</td></tr></tbody></table>
+        </Cartao>
+        <p className="info"><i className="fa-solid fa-circle-info" />O desfecho é reinternação por qualquer causa: no Medicare, só 35,2% das reinternações em 30 dias após IC foram pela própria IC (Dharmarajan et al., JAMA 2013). Os grupos clínicos foram definidos com a mentoria antes da análise, inspirados nos precipitantes do OPTIMIZE-HF (Fonarow et al., 2008); não são uma classificação validada. O CID principal indica o motivo registrado, não garante a causa real.</p>
       </>)}
 
       <h2>Continuidade do tratamento</h2>
@@ -398,6 +408,7 @@ export function Oportunidades({ dados }) {
   );
 }
 
+const d2 = (v) => v.toFixed(2).replace(".", ",");
 const d3 = (v) => v.toFixed(3).replace(".", ",");
 
 export function Preditiva({ dados }) {
@@ -471,7 +482,7 @@ export function Metodologia() {
           <li>Entra a primeira internação por I50 de cada adulto entre janeiro de 2023 e dezembro de 2024, com alta viva e 30 dias de observação. Nova entrada até 1 dia após a alta conta como o mesmo episódio.</li>
           <li>Reinternação: nova internação, por qualquer causa, de 2 a 30 dias após a alta. </li>
           <li>Mortalidade hospitalar: óbito no primeiro episódio. Mortes fora do hospital não aparecem.</li>
-          <li>Comorbidades e internações prévias: registros nos 365 dias anteriores à internação (só diagnóstico principal; o secundário vem vazio na base).</li>
+          <li>Histórico de 365 dias, separado por fonte: internação prévia por grupo só do SIH (motivo da internação); acompanhamento especializado por grupo só do SIA, como sim/não (a APAC mensal infla contagens). Só diagnóstico principal; o secundário vem vazio na base. Grupos pela tabela clínica de CID fechada antes da análise (aba Trajetórias).</li>
           <li>Filtro de ano = ano da internação de referência (2023 ou 2024). Os filtros são aplicados um por vez.</li>
           <li>Grupos com menos de 10 pessoas são ocultados, junto com o necessário para não serem deduzidos.</li>
         </ul>
@@ -481,11 +492,11 @@ export function Metodologia() {
           <li>Comparações brutas: mostram associação, não causa, e não servem para decidir sobre um paciente.</li>
           <li>A coorte exige registros repetidos e não representa todos os usuários do SUS. Atenção básica não está incluída.</li>
           <li>Desfecho por qualquer causa: não dá para saber com certeza por que o paciente reinternou (o CID principal é só o motivo registrado).</li>
-          <li>Comorbidades registradas, não prevalência real: vêm só do CID principal de registros ambulatoriais e hospitalares nos 365 dias anteriores; o diagnóstico secundário vem vazio. Diabetes (~5%) e hipertensão (~4,5%) mostram sub-registro: no registro BREATHE, 70,8% dos internados por IC tinham hipertensão e 34% diabetes (Albuquerque et al., 2015).</li>
+          <li>Acompanhamento especializado (SIA) não é prevalência: no SIA o CID principal justifica a cobrança de procedimento ou remédio de alto custo, e a Nexus pareia sobretudo cobranças de alta complexidade (diálise, oncologia, remédio de alto custo); o diagnóstico secundário vem vazio. Diabetes (~5%) e hipertensão (~4,5%) mostram sub-registro: no registro BREATHE, 70,8% dos internados por IC tinham hipertensão e 34% diabetes (Albuquerque et al., 2015).</li>
           <li>Motivos das internações: CID principal agrupado em IC, pneumonia/infecção respiratória, DPOC, isquemia, arritmia, doença renal, hipertensão, infecção urinária/sepse, diabetes, AVC e outros. Proposta da mentoria inspirada no OPTIMIZE-HF; não é classificação validada.</li>
           <li>A Nexus usa pareamento determinístico (CEP, data de nascimento e sexo) só com pares únicos e é enriquecida de cuidado especializado; serve para trajetórias, não para inferência populacional (Oliveira et al., 2026). Diferenças entre regiões podem refletir cobertura do pareamento, não risco.</li>
           <li>Remédios: só registro no SUS (APAC), definido na alta. Não mede efeito: quem recebe pode ser o paciente mais acompanhado (viés de indicação), e compras fora do SUS não aparecem.</li>
-          <li>A tabela de motivos do ano anterior conta internações, não pacientes. A análise de sensibilidade move J81 e I42 para IC, I44 para arritmia e A49 para infecção.</li>
+          <li>A tabela de motivos do ano anterior conta internações, não pacientes. Síndrome edemigênica (J81, R60, E87.7, N17–N19) é limitação declarada: o edema pode ser cardíaco, renal ou de volemia, e o registro não esclarece.</li>
           <li>A base começa em 01/01/2022, então quem internou em 2023 tem os 365 dias de histórico completos.</li>
           <li>A Nexus não tem o SIM (óbitos) vinculado: quem morre após a alta conta como "sem reinternação", então a taxa de 14,4% está subestimada.</li>
           <li>Internação prévia sugere gravidade e cronicidade: "quem já vinha internando é o grupo de maior risco", não "internar antes causa reinternação".</li>

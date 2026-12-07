@@ -10,6 +10,8 @@ import pandas as pd
 import pyarrow.compute as pc
 import pyarrow.dataset as ds
 
+from grupos_cid import agrupar
+
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA, SAIDA = RAIZ / "dados" / "nexus", RAIZ / "dados" / "agregados"
 MINIMO = 10
@@ -19,8 +21,8 @@ UF = {"11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "1
       "28": "SE", "29": "BA", "31": "MG", "32": "ES", "33": "RJ", "35": "SP", "41": "PR",
       "42": "SC", "43": "RS", "50": "MS", "51": "MT", "52": "GO", "53": "DF"}
 REGIAO = {"1": "Norte", "2": "Nordeste", "3": "Sudeste", "4": "Sul", "5": "Centro-Oeste"}
-COMORBIDADES = {"I10-I15": "Hipertensão", "E10-E14": "Diabetes", "I20-I25": "Doença isquêmica",
-                "I60-I69": "Cerebrovascular", "E65-E68": "Obesidade"}
+COMORBIDADES = {"Hipertensão": "Hipertensão", "Diabetes e complicações": "Diabetes", "Coronariana": "Doença isquêmica",
+                "Cerebrovascular": "Cerebrovascular", "Obesidade": "Obesidade"}
 
 eventos = ds.dataset([str(p) for p in sorted(PASTA.glob("eventos_*.parquet"))])
 sih = ds.field("base") == "sih_sp"
@@ -74,16 +76,17 @@ base["faixa"] = pd.cut(base["idade"], [17, 39, 49, 59, 69, 79, 130],
 base["uti_grupo"] = np.where(base["uti"] > 0, "Passou pela UTI", "Sem UTI")
 base["anterior"] = np.where(base["previas"] > 0, "Já tinha internação", "Sem internação anterior")
 
-# comorbidades: diagnóstico principal registrado em mês anterior ao da internação
-hist = eventos.to_table(
-    columns=["patient_id", "dt_atend", "grupo_cardiometabolico"],
-    filter=ds.field("patient_id").isin(ic) & ds.field("grupo_cardiometabolico").isin(list(COMORBIDADES)),
-).to_pandas()
-hist = hist.merge(base[["patient_id", "entrada"]], on="patient_id")
-data_h = pd.to_datetime(hist["dt_atend"])
+# comorbidades: só SIA (acompanhamento especializado, sim/não), CID principal em mês anterior ao da internação,
+# agrupado pela tabela clínica (scripts/grupos_cid.py); obesidade E65–E68 fora da tabela
+hist = eventos.to_table(columns=["patient_id", "dt_atend", "cidpri"],
+                        filter=(ds.field("base") != "sih_sp") & ds.field("patient_id").isin(ic)).to_pandas()
+hist = hist[hist["cidpri"] != "000"].merge(base[["patient_id", "entrada"]], on="patient_id")
+data_h = pd.to_datetime(hist["dt_atend"], errors="coerce")
 hist = hist[(data_h >= hist["entrada"] - pd.Timedelta(days=365)) & (data_h < hist["entrada"].dt.to_period("M").dt.to_timestamp())]
+hist["grupo"] = agrupar(hist["cidpri"])
+hist.loc[hist["cidpri"].str[:3].between("E65", "E68"), "grupo"] = "Obesidade"
 for grupo, nome in COMORBIDADES.items():
-    base[nome] = base["patient_id"].isin(hist.loc[hist["grupo_cardiometabolico"] == grupo, "patient_id"])
+    base[nome] = base["patient_id"].isin(hist.loc[hist["grupo"] == grupo, "patient_id"])
 tres = ["Hipertensão", "Diabetes", "Doença isquêmica"]
 base["combinacao"] = base[tres].apply(
     lambda r: " + ".join(c for c in tres if r[c]) or "Nenhuma das três registrada", axis=1)

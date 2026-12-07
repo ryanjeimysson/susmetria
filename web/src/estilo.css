@@ -211,3 +211,8 @@ header .fonte-topo + em { margin-left: 0; }
 .limites { margin: 4px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.5; color: #3B4A5C; }
 .limites li { margin-bottom: 6px; }
 .limites b { color: var(--navy); }
+.rolar { overflow-x: auto; }
+.tabela-grupos th, .tabela-grupos td { white-space: nowrap; }
+.tabela-grupos small { color: var(--suave); }
+.tabela-grupos td.sig-alto { color: #C8333A; font-weight: 700; }
+.tabela-grupos td.sig-baixo { color: #1460E6; font-weight: 700; }

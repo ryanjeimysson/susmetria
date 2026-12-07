@@ -21,9 +21,9 @@
   "n": 16722,
   "idade_mediana": 66.0,
   "fem": 0.47745484989833753,
-  "dm": 0.047781365865327115,
-  "has": 0.043415859346968066,
-  "dic": 0.168879320655424,
+  "dm": 0.0368975002990073,
+  "has": 0.030737950005980147,
+  "dic": 0.12085874895347447,
   "previas1": 0.34810429374476737,
   "previas_media": 0.537555316349719,
   "ic": {
@@ -32,16 +32,16 @@
     0.48502992992794985
    ],
    "dm": [
-    0.044650905948492886,
-    0.05111955740445433
+    0.03414497491572646,
+    0.03986275692839193
    ],
    "has": [
-    0.04043044608141403,
-    0.04661100957843151
+    0.028227616944887218,
+    0.033463843770608265
    ],
    "dic": [
-    0.1632770336054849,
-    0.17463371164514568
+    0.11600502293685622,
+    0.125886637689656
    ],
    "previas1": [
     0.3409196183587458,
@@ -53,9 +53,9 @@
   "n": 2811,
   "idade_mediana": 66.0,
   "fem": 0.4517965136961935,
-  "dm": 0.0647456421202419,
-  "has": 0.04731412308786909,
-  "dic": 0.21415866239772324,
+  "dm": 0.04517965136961935,
+  "has": 0.028459622909996443,
+  "dic": 0.14549982212735682,
   "previas1": 0.47420846673781575,
   "previas_media": 0.8833155460690146,
   "ic": {
@@ -64,16 +64,16 @@
     0.470247747691543
    ],
    "dm": [
-    0.0562295355484448,
-    0.07444978935566347
+    0.03810237585269931,
+    0.053498373546485345
    ],
    "has": [
-    0.04006432932641438,
-    0.055799537400580135
+    0.022926638726263528,
+    0.03527969160507732
    ],
    "dic": [
-    0.19938845555263282,
-    0.22970908229816492
+    0.13294849053569216,
+    0.15901877327055539
    ],
    "previas1": [
     0.4557968538869105,
@@ -123,238 +123,60 @@
  "motivo_reinternacao": {
   "total": 2811,
   "grupos": {
-   "Insuficiência cardíaca (I50)": {
-    "n": 1189,
-    "pct": 0.42298114549982213
+   "Insuficiência cardíaca": {
+    "n": 1234,
+    "pct": 0.43898968338669514
    },
    "Outros": {
-    "n": 789,
-    "pct": 0.28068303094983993
+    "n": 489,
+    "pct": 0.17395944503735325
    },
-   "Isquemia coronariana (I20–I25)": {
+   "Infecciosas": {
+    "n": 387,
+    "pct": 0.1376734258271078
+   },
+   "Coronariana": {
     "n": 218,
     "pct": 0.07755247242974031
    },
-   "Pneumonia/infecção respiratória (J09–J18, J20–J22)": {
-    "n": 157,
-    "pct": 0.05585200996086802
+   "Síndrome edemigênica": {
+    "n": 134,
+    "pct": 0.04766986837424404
    },
-   "Infecção urinária/sepse (N10, N39.0, A40–A41)": {
-    "n": 118,
-    "pct": 0.04197794379224475
+   "Arritmias e condução": {
+    "n": 106,
+    "pct": 0.03770900035574529
    },
-   "Doença renal (N17–N19)": {
-    "n": 107,
-    "pct": 0.03806474564212024
+   "Valvopatias": {
+    "n": 54,
+    "pct": 0.0192102454642476
    },
-   "Arritmia (I47–I49)": {
-    "n": 77,
-    "pct": 0.027392387050871575
+   "Cerebrovascular": {
+    "n": 52,
+    "pct": 0.018498754891497687
    },
-   "DPOC exacerbada (J44)": {
-    "n": 51,
-    "pct": 0.01814300960512273
+   "DPOC": {
+    "n": 47,
+    "pct": 0.01672002845962291
    },
-   "AVC (I60–I69)": {
-    "n": 44,
-    "pct": 0.015652792600498042
+   "Diabetes e complicações": {
+    "n": 35,
+    "pct": 0.012451085023123443
    },
-   "Diabetes (E10–E14)": {
-    "n": 34,
-    "pct": 0.012095339736748489
-   },
-   "Hipertensão (I10–I15)": {
-    "n": 27,
-    "pct": 0.0096051227321238
-   }
-  },
-  "outros_top": [
-   {
-    "cid": "I42",
-    "nome": "Outras cardiomiopatias",
-    "n": 38,
-    "pct": 0.01351832088224831
-   },
-   {
-    "cid": "A49",
-    "nome": "Infecção bacteriana não especificada",
-    "n": 38,
-    "pct": 0.01351832088224831
-   },
-   {
-    "cid": "J81",
-    "nome": "Edema pulmonar, não especificado de outra forma",
-    "n": 27,
-    "pct": 0.0096051227321238
-   },
-   {
-    "cid": "K92",
-    "nome": "Melena",
-    "n": 27,
-    "pct": 0.0096051227321238
-   },
-   {
-    "cid": "I05",
-    "nome": "Estenose mitral",
+   "Tromboembolismo": {
     "n": 19,
     "pct": 0.006759160441124155
    },
-   {
-    "cid": "I44",
-    "nome": "Bloqueio atrioventricular total",
+   "Hipertensão": {
+    "n": 18,
+    "pct": 0.0064034151547491995
+   },
+   "Sangramento": {
     "n": 18,
     "pct": 0.0064034151547491995
    }
-  ]
- },
- "motivo_internacao_previa": {
-  "total": 11472,
-  "grupos": {
-   "Outros": {
-    "n": 4436,
-    "pct": 0.3866806136680614
-   },
-   "Isquemia coronariana (I20–I25)": {
-    "n": 2164,
-    "pct": 0.1886331938633194
-   },
-   "Insuficiência cardíaca (I50)": {
-    "n": 1530,
-    "pct": 0.13336820083682008
-   },
-   "Pneumonia/infecção respiratória (J09–J18, J20–J22)": {
-    "n": 940,
-    "pct": 0.08193863319386332
-   },
-   "Doença renal (N17–N19)": {
-    "n": 495,
-    "pct": 0.043148535564853555
-   },
-   "Arritmia (I47–I49)": {
-    "n": 410,
-    "pct": 0.03573919107391911
-   },
-   "DPOC exacerbada (J44)": {
-    "n": 344,
-    "pct": 0.0299860529986053
-   },
-   "AVC (I60–I69)": {
-    "n": 327,
-    "pct": 0.02850418410041841
-   },
-   "Diabetes (E10–E14)": {
-    "n": 327,
-    "pct": 0.02850418410041841
-   },
-   "Infecção urinária/sepse (N10, N39.0, A40–A41)": {
-    "n": 310,
-    "pct": 0.02702231520223152
-   },
-   "Hipertensão (I10–I15)": {
-    "n": 189,
-    "pct": 0.01647489539748954
-   }
   },
   "outros_top": [
-   {
-    "cid": "J81",
-    "nome": "Edema pulmonar, não especificado de outra forma",
-    "n": 203,
-    "pct": 0.017695258019525803
-   },
-   {
-    "cid": "K92",
-    "nome": "Melena",
-    "n": 138,
-    "pct": 0.01202928870292887
-   },
-   {
-    "cid": "I42",
-    "nome": "Outras cardiomiopatias",
-    "n": 127,
-    "pct": 0.011070432357043235
-   },
-   {
-    "cid": "A49",
-    "nome": "Infecção bacteriana não especificada",
-    "n": 123,
-    "pct": 0.010721757322175732
-   },
-   {
-    "cid": "I44",
-    "nome": "Bloqueio atrioventricular total",
-    "n": 112,
-    "pct": 0.009762900976290097
-   },
-   {
-    "cid": "I05",
-    "nome": "Estenose mitral",
-    "n": 76,
-    "pct": 0.006624825662482566
-   }
-  ]
- },
- "motivo_reinternacao_sens": {
-  "total": 2811,
-  "grupos": {
-   "Insuficiência cardíaca (I50)": {
-    "n": 1254,
-    "pct": 0.44610458911419426
-   },
-   "Outros": {
-    "n": 668,
-    "pct": 0.2376378512984703
-   },
-   "Isquemia coronariana (I20–I25)": {
-    "n": 218,
-    "pct": 0.07755247242974031
-   },
-   "Pneumonia/infecção respiratória (J09–J18, J20–J22)": {
-    "n": 157,
-    "pct": 0.05585200996086802
-   },
-   "Infecção urinária/sepse (N10, N39.0, A40–A41)": {
-    "n": 156,
-    "pct": 0.05549626467449306
-   },
-   "Doença renal (N17–N19)": {
-    "n": 107,
-    "pct": 0.03806474564212024
-   },
-   "Arritmia (I47–I49)": {
-    "n": 95,
-    "pct": 0.03379580220562078
-   },
-   "DPOC exacerbada (J44)": {
-    "n": 51,
-    "pct": 0.01814300960512273
-   },
-   "AVC (I60–I69)": {
-    "n": 44,
-    "pct": 0.015652792600498042
-   },
-   "Diabetes (E10–E14)": {
-    "n": 34,
-    "pct": 0.012095339736748489
-   },
-   "Hipertensão (I10–I15)": {
-    "n": 27,
-    "pct": 0.0096051227321238
-   }
-  },
-  "outros_top": [
-   {
-    "cid": "K92",
-    "nome": "Melena",
-    "n": 27,
-    "pct": 0.0096051227321238
-   },
-   {
-    "cid": "I05",
-    "nome": "Estenose mitral",
-    "n": 19,
-    "pct": 0.006759160441124155
-   },
    {
     "cid": "J90",
     "nome": "Derrame pleural não classificado em outra parte",
@@ -368,91 +190,93 @@
     "pct": 0.005691924581999288
    },
    {
-    "cid": "I35",
-    "nome": "Estenose (da valva) aórtica",
-    "n": 16,
-    "pct": 0.005691924581999288
-   },
-   {
     "cid": "R57",
     "nome": "Choque cardiogênico",
     "n": 16,
     "pct": 0.005691924581999288
+   },
+   {
+    "cid": "I51",
+    "nome": "Doença cardiovascular não especificada",
+    "n": 14,
+    "pct": 0.004980434009249377
+   },
+   {
+    "cid": "Z94",
+    "nome": "Coração transplantado",
+    "n": 13,
+    "pct": 0.004624688722874422
+   },
+   {
+    "cid": "I70",
+    "nome": "Aterosclerose das artérias das extremidades",
+    "n": 12,
+    "pct": 0.004268943436499467
    }
   ]
  },
- "motivo_internacao_previa_sens": {
+ "motivo_internacao_previa": {
   "total": 11472,
   "grupos": {
    "Outros": {
-    "n": 3871,
-    "pct": 0.3374302649930265
+    "n": 3065,
+    "pct": 0.26717224546722457
    },
-   "Isquemia coronariana (I20–I25)": {
+   "Coronariana": {
     "n": 2164,
     "pct": 0.1886331938633194
    },
-   "Insuficiência cardíaca (I50)": {
-    "n": 1860,
-    "pct": 0.16213389121338911
+   "Infecciosas": {
+    "n": 1823,
+    "pct": 0.15890864714086472
    },
-   "Pneumonia/infecção respiratória (J09–J18, J20–J22)": {
-    "n": 940,
-    "pct": 0.08193863319386332
+   "Insuficiência cardíaca": {
+    "n": 1694,
+    "pct": 0.14766387726638772
    },
-   "Arritmia (I47–I49)": {
-    "n": 522,
-    "pct": 0.045502092050209206
+   "Síndrome edemigênica": {
+    "n": 702,
+    "pct": 0.06119246861924686
    },
-   "Doença renal (N17–N19)": {
-    "n": 495,
-    "pct": 0.043148535564853555
+   "Arritmias e condução": {
+    "n": 539,
+    "pct": 0.046983960948396096
    },
-   "Infecção urinária/sepse (N10, N39.0, A40–A41)": {
-    "n": 433,
-    "pct": 0.03774407252440725
+   "Cerebrovascular": {
+    "n": 362,
+    "pct": 0.031555090655509065
    },
-   "DPOC exacerbada (J44)": {
-    "n": 344,
-    "pct": 0.0299860529986053
+   "Diabetes e complicações": {
+    "n": 331,
+    "pct": 0.028852859135285912
    },
-   "AVC (I60–I69)": {
-    "n": 327,
-    "pct": 0.02850418410041841
+   "DPOC": {
+    "n": 292,
+    "pct": 0.025453277545327755
    },
-   "Diabetes (E10–E14)": {
-    "n": 327,
-    "pct": 0.02850418410041841
+   "Valvopatias": {
+    "n": 182,
+    "pct": 0.01586471408647141
    },
-   "Hipertensão (I10–I15)": {
-    "n": 189,
-    "pct": 0.01647489539748954
+   "Hipertensão": {
+    "n": 134,
+    "pct": 0.011680613668061366
+   },
+   "Tromboembolismo": {
+    "n": 115,
+    "pct": 0.010024407252440725
+   },
+   "Sangramento": {
+    "n": 69,
+    "pct": 0.006014644351464435
    }
   },
   "outros_top": [
    {
     "cid": "K92",
     "nome": "Melena",
-    "n": 138,
-    "pct": 0.01202928870292887
-   },
-   {
-    "cid": "I05",
-    "nome": "Estenose mitral",
-    "n": 76,
-    "pct": 0.006624825662482566
-   },
-   {
-    "cid": "A46",
-    "nome": "Erisipela",
-    "n": 73,
-    "pct": 0.006363319386331939
-   },
-   {
-    "cid": "I80",
-    "nome": "Flebite e tromboflebite dos membros inferiores, não especificada",
-    "n": 72,
-    "pct": 0.006276150627615063
+    "n": 79,
+    "pct": 0.006886331938633194
    },
    {
     "cid": "C50",
@@ -465,66 +289,872 @@
     "nome": "Embolia e trombose de outras artérias",
     "n": 69,
     "pct": 0.006014644351464435
+   },
+   {
+    "cid": "I70",
+    "nome": "Aterosclerose das artérias das extremidades",
+    "n": 67,
+    "pct": 0.005840306834030683
+   },
+   {
+    "cid": "I51",
+    "nome": "Doença cardiovascular não especificada",
+    "n": 61,
+    "pct": 0.005317294281729428
+   },
+   {
+    "cid": "K80",
+    "nome": "Outras colelitíases",
+    "n": 58,
+    "pct": 0.005055788005578801
    }
   ]
  },
+ "tabela_cids": [
+  {
+   "ordem": 1,
+   "grupo": "Insuficiência cardíaca",
+   "curto": "IC",
+   "cids": "I50, I11.0, I13.0, I13.2, I42–I43"
+  },
+  {
+   "ordem": 2,
+   "grupo": "Síndrome edemigênica",
+   "curto": "Edema",
+   "cids": "J81, R60, E87.7, N17, N18–N19"
+  },
+  {
+   "ordem": 3,
+   "grupo": "Infecciosas",
+   "curto": "Infecção",
+   "cids": "A00–B99, J09–J22, J44.0, J85–J86, N10, N30.0, N39.0, L00–L08"
+  },
+  {
+   "ordem": 4,
+   "grupo": "Coronariana",
+   "curto": "DIC",
+   "cids": "I20–I25"
+  },
+  {
+   "ordem": 5,
+   "grupo": "Arritmias e condução",
+   "curto": "Arritmia",
+   "cids": "I44–I49"
+  },
+  {
+   "ordem": 6,
+   "grupo": "Valvopatias",
+   "curto": "Valvopatia",
+   "cids": "I05–I09, I34–I39"
+  },
+  {
+   "ordem": 7,
+   "grupo": "Hipertensão",
+   "curto": "HAS",
+   "cids": "I10, I12, I15"
+  },
+  {
+   "ordem": 8,
+   "grupo": "Diabetes e complicações",
+   "curto": "DM",
+   "cids": "E10–E14, E16.0–E16.2"
+  },
+  {
+   "ordem": 9,
+   "grupo": "Sangramento",
+   "curto": "Sangramento",
+   "cids": "K92.0–K92.2, K25–K28 (.0, .2, .4, .6), I85.0, D62"
+  },
+  {
+   "ordem": 10,
+   "grupo": "Cerebrovascular",
+   "curto": "AVC",
+   "cids": "I60–I69, G45"
+  },
+  {
+   "ordem": 11,
+   "grupo": "Tromboembolismo",
+   "curto": "TEV",
+   "cids": "I26, I80–I82"
+  },
+  {
+   "ordem": 12,
+   "grupo": "DPOC",
+   "curto": "DPOC",
+   "cids": "J44 (exceto J44.0)"
+  }
+ ],
+ "por_grupo": [
+  {
+   "grupo": "Insuficiência cardíaca",
+   "curto": "IC",
+   "fonte": "SIH",
+   "rotulo": "Internação prévia por IC (SIH)",
+   "n": 1254,
+   "prevalencia": 0.06419904776532023,
+   "taxa": 0.2113237639553429,
+   "taxa_ic": [
+    0.18962676512198137,
+    0.234784066893751
+   ],
+   "taxa_sem": 0.13928551890147164,
+   "rr": 1.517198382301537,
+   "rr_ic": [
+    1.3553097338140916,
+    1.698424259656466
+   ],
+   "or_ajustado": {
+    "or": 1.5837407629833047,
+    "ic_inf": 1.3633174472241831,
+    "ic_sup": 1.839802468193959
+   }
+  },
+  {
+   "grupo": "Insuficiência cardíaca",
+   "curto": "IC",
+   "fonte": "SIA",
+   "rotulo": "Acompanhamento por IC (SIA)",
+   "n": 2441,
+   "prevalencia": 0.12496800286694312,
+   "taxa": 0.16509627201966406,
+   "taxa_ic": [
+    0.15089616290452915,
+    0.18034885517762386
+   ],
+   "taxa_sem": 0.1408846243856775,
+   "rr": 1.1718544357807716,
+   "rr_ic": [
+    1.0639613972642097,
+    1.2906885740310916
+   ],
+   "or_ajustado": {
+    "or": 1.1074162501326736,
+    "ic_inf": 0.9831143307340113,
+    "ic_sup": 1.2474345177557133
+   }
+  },
+  {
+   "grupo": "Síndrome edemigênica",
+   "curto": "Edema",
+   "fonte": "SIH",
+   "rotulo": "Internação prévia por Edema (SIH)",
+   "n": 474,
+   "prevalencia": 0.024266625710336352,
+   "taxa": 0.2510548523206751,
+   "taxa_ic": [
+    0.2141250196644843,
+    0.2919874661467133
+   ],
+   "taxa_sem": 0.14124560575056405,
+   "rr": 1.7774347809731599,
+   "rr_ic": [
+    1.5155636333304787,
+    2.0845541098598033
+   ],
+   "or_ajustado": {
+    "or": 1.7179621493477668,
+    "ic_inf": 1.3747124026012938,
+    "ic_sup": 2.1469173777779527
+   }
+  },
+  {
+   "grupo": "Síndrome edemigênica",
+   "curto": "Edema",
+   "fonte": "SIA",
+   "rotulo": "Acompanhamento por Edema (SIA)",
+   "n": 563,
+   "prevalencia": 0.028823017457635797,
+   "taxa": 0.20603907637655416,
+   "taxa_ic": [
+    0.17467518564731996,
+    0.2413874321986533
+   ],
+   "taxa_sem": 0.14206642066420663,
+   "rr": 1.4503010311180826,
+   "rr_ic": [
+    1.2286173545069456,
+    1.711983859861946
+   ],
+   "or_ajustado": {
+    "or": 1.2680229987399834,
+    "ic_inf": 1.0161310787843123,
+    "ic_sup": 1.5823571967281937
+   }
+  },
+  {
+   "grupo": "Infecciosas",
+   "curto": "Infecção",
+   "fonte": "SIH",
+   "rotulo": "Internação prévia por Infecção (SIH)",
+   "n": 1526,
+   "prevalencia": 0.07812420007167357,
+   "taxa": 0.20838794233289645,
+   "taxa_ic": [
+    0.18875418869402277,
+    0.22948623567409482
+   ],
+   "taxa_sem": 0.13844615982673406,
+   "rr": 1.505191206413344,
+   "rr_ic": [
+    1.3560302281839236,
+    1.6707596340962727
+   ],
+   "or_ajustado": {
+    "or": 1.5007353400732495,
+    "ic_inf": 1.3123028018267717,
+    "ic_sup": 1.7162247598722042
+   }
+  },
+  {
+   "grupo": "Infecciosas",
+   "curto": "Infecção",
+   "fonte": "SIA",
+   "rotulo": "Acompanhamento por Infecção (SIA)",
+   "n": 1174,
+   "prevalencia": 0.06010341473403983,
+   "taxa": 0.15928449744463374,
+   "taxa_ic": [
+    0.1394673141184598,
+    0.1813242082730061
+   ],
+   "taxa_sem": 0.14292717468271693,
+   "rr": 1.11444515571114,
+   "rr_ic": [
+    0.9726285084443398,
+    1.2769397506911568
+   ],
+   "or_ajustado": {
+    "or": 1.0344061339370083,
+    "ic_inf": 0.8755221987055009,
+    "ic_sup": 1.2221232671296576
+   }
+  },
+  {
+   "grupo": "Coronariana",
+   "curto": "DIC",
+   "fonte": "SIH",
+   "rotulo": "Internação prévia por DIC (SIH)",
+   "n": 1799,
+   "prevalencia": 0.09210054779091793,
+   "taxa": 0.19066147859922178,
+   "taxa_ic": [
+    0.17317548293607612,
+    0.20946578737852053
+   ],
+   "taxa_sem": 0.13916770046238863,
+   "rr": 1.3700124236136948,
+   "rr_ic": [
+    1.237158478253344,
+    1.517133070539014
+   ],
+   "or_ajustado": {
+    "or": 1.383716502073605,
+    "ic_inf": 1.2105477392949437,
+    "ic_sup": 1.5816570433033645
+   }
+  },
+  {
+   "grupo": "Coronariana",
+   "curto": "DIC",
+   "fonte": "SIA",
+   "rotulo": "Acompanhamento por DIC (SIA)",
+   "n": 2430,
+   "prevalencia": 0.12440485332514206,
+   "taxa": 0.1683127572016461,
+   "taxa_ic": [
+    0.15396264216989838,
+    0.18370994917704878
+   ],
+   "taxa_sem": 0.14044319709992398,
+   "rr": 1.1984400859366167,
+   "rr_ic": [
+    1.0889072456658788,
+    1.3189908004528677
+   ],
+   "or_ajustado": {
+    "or": 1.1400902227894687,
+    "ic_inf": 1.0078010400140065,
+    "ic_sup": 1.2897443686722883
+   }
+  },
+  {
+   "grupo": "Arritmias e condução",
+   "curto": "Arritmia",
+   "fonte": "SIH",
+   "rotulo": "Internação prévia por Arritmia (SIH)",
+   "n": 490,
+   "prevalencia": 0.025085752316592432,
+   "taxa": 0.17142857142857143,
+   "taxa_ic": [
+    0.14064581301656132,
+    0.20732325236796684
+   ],
+   "taxa_sem": 0.14320222653993595,
+   "rr": 1.197108282256797,
+   "rr_ic": [
+    0.9823288540702628,
+    1.45884775094402
+   ],
+   "or_ajustado": {
+    "or": 1.2347805164422068,
+    "ic_inf": 0.9690507942011307,
+    "ic_sup": 1.5733777144697623
+   }
+  },
+  {
+   "grupo": "Arritmias e condução",
+   "curto": "Arritmia",
+   "fonte": "SIA",
+   "rotulo": "Acompanhamento por Arritmia (SIA)",
+   "n": 578,
+   "prevalencia": 0.02959094865100087,
+   "taxa": 0.1522491349480969,
+   "taxa_ic": [
+    0.12526290800449014,
+    0.183827401110568
+   ],
+   "taxa_sem": 0.1436560274333949,
+   "rr": 1.0598172430926096,
+   "rr_ic": [
+    0.8716272326403461,
+    1.2886387055094266
+   ],
+   "or_ajustado": {
+    "or": 1.0689097983777476,
+    "ic_inf": 0.8449858071689842,
+    "ic_sup": 1.3521743766276784
+   }
+  },
+  {
+   "grupo": "Valvopatias",
+   "curto": "Valvopatia",
+   "fonte": "SIH",
+   "rotulo": "Internação prévia por Valvopatia (SIH)",
+   "n": 167,
+   "prevalencia": 0.00854963395279783,
+   "taxa": 0.08982035928143713,
+   "taxa_ic": [
+    0.055187336060682574,
+    0.14290024916446165
+   ],
+   "taxa_sem": 0.14437674274501705,
+   "rr": 0.6221248490144174,
+   "rr_ic": [
+    0.3834147790859052,
+    1.00945333584675
+   ],
+   "or_ajustado": {
+    "or": 0.5915707311638267,
+    "ic_inf": 0.3452554927550122,
+    "ic_sup": 1.0136143734519172
+   }
+  },
+  {
+   "grupo": "Valvopatias",
+   "curto": "Valvopatia",
+   "fonte": "SIA",
+   "rotulo": "Acompanhamento por Valvopatia (SIA)",
+   "n": 284,
+   "prevalencia": 0.014539497261045411,
+   "taxa": 0.13732394366197184,
+   "taxa_ic": [
+    0.10210803468958787,
+    0.182220568264259
+   ],
+   "taxa_sem": 0.14400748090809912,
+   "rr": 0.9535889579903666,
+   "rr_ic": [
+    0.7110188370004262,
+    1.2789139379729373
+   ],
+   "or_ajustado": {
+    "or": 1.0658235328658527,
+    "ic_inf": 0.7538893461721248,
+    "ic_sup": 1.5068256488549518
+   }
+  },
+  {
+   "grupo": "Hipertensão",
+   "curto": "HAS",
+   "fonte": "SIH",
+   "rotulo": "Internação prévia por HAS (SIH)",
+   "n": 125,
+   "prevalencia": 0.006399426611375621,
+   "taxa": 0.24,
+   "taxa_ic": [
+    0.17359960150069903,
+    0.3219049560335135
+   ],
+   "taxa_sem": 0.14329142621599342,
+   "rr": 1.6749083063646169,
+   "rr_ic": [
+    1.2237317522101123,
+    2.2924287366595366
+   ],
+   "or_ajustado": {
+    "or": 1.7025100116130432,
+    "ic_inf": 1.1174514364534551,
+    "ic_sup": 2.5938848392749603
+   }
+  },
+  {
+   "grupo": "Hipertensão",
+   "curto": "HAS",
+   "fonte": "SIA",
+   "rotulo": "Acompanhamento por HAS (SIA)",
+   "n": 594,
+   "prevalencia": 0.03041007525725695,
+   "taxa": 0.13468013468013468,
+   "taxa_ic": [
+    0.10956161726877102,
+    0.16449358397517055
+   ],
+   "taxa_sem": 0.1441997993558266,
+   "rr": 0.933982816077287,
+   "rr_ic": [
+    0.7595161839634212,
+    1.1485257577732813
+   ],
+   "or_ajustado": {
+    "or": 0.9038680641153002,
+    "ic_inf": 0.7083570920882282,
+    "ic_sup": 1.1533412828819158
+   }
+  },
+  {
+   "grupo": "Diabetes e complicações",
+   "curto": "DM",
+   "fonte": "SIH",
+   "rotulo": "Internação prévia por DM (SIH)",
+   "n": 274,
+   "prevalencia": 0.01402754313213536,
+   "taxa": 0.23357664233576642,
+   "taxa_ic": [
+    0.1873726399133555,
+    0.287148094202774
+   ],
+   "taxa_sem": 0.14263461238901293,
+   "rr": 1.6375873879667002,
+   "rr_ic": [
+    1.317795473689834,
+    2.034983809527625
+   ],
+   "or_ajustado": {
+    "or": 1.7228488139968523,
+    "ic_inf": 1.29055370217455,
+    "ic_sup": 2.2999492627769045
+   }
+  },
+  {
+   "grupo": "Diabetes e complicações",
+   "curto": "DM",
+   "fonte": "SIA",
+   "rotulo": "Acompanhamento por DM (SIA)",
+   "n": 744,
+   "prevalencia": 0.038089387190907695,
+   "taxa": 0.17069892473118278,
+   "taxa_ic": [
+    0.14537112517573478,
+    0.1994099086688654
+   ],
+   "taxa_sem": 0.14284953962424823,
+   "rr": 1.19495607182347,
+   "rr_ic": [
+    1.016026084569501,
+    1.4053970023740088
+   ],
+   "or_ajustado": {
+    "or": 1.2081599327986994,
+    "ic_inf": 0.9895384644089879,
+    "ic_sup": 1.4750820465498016
+   }
+  },
+  {
+   "grupo": "Sangramento",
+   "curto": "Sangramento",
+   "fonte": "SIH",
+   "rotulo": "Internação prévia por Sangramento (SIH)",
+   "n": 63,
+   "prevalencia": 0.003225311012133313,
+   "taxa": 0.1746031746031746,
+   "taxa_ic": [
+    0.10039293923176863,
+    0.28621659734425586
+   ],
+   "taxa_sem": 0.14381099126861838,
+   "rr": 1.2141156462585034,
+   "rr_ic": [
+    0.7089472995777881,
+    2.0792473620642697
+   ],
+   "or_ajustado": {
+    "or": 1.283659992818177,
+    "ic_inf": 0.6662002065498933,
+    "ic_sup": 2.4734050829786947
+   }
+  },
+  {
+   "grupo": "Sangramento",
+   "curto": "Sangramento",
+   "fonte": "SIA",
+   "rotulo": "Acompanhamento por Sangramento (SIA)",
+   "n": null
+  },
+  {
+   "grupo": "Cerebrovascular",
+   "curto": "AVC",
+   "fonte": "SIH",
+   "rotulo": "Internação prévia por AVC (SIH)",
+   "n": 344,
+   "prevalencia": 0.017611222034505707,
+   "taxa": 0.18313953488372092,
+   "taxa_ic": [
+    0.14584144611071298,
+    0.22743650569263663
+   ],
+   "taxa_sem": 0.1432070457032675,
+   "rr": 1.278844445008632,
+   "rr_ic": [
+    1.0203106746920991,
+    1.602887390179434
+   ],
+   "or_ajustado": {
+    "or": 1.2937413776803697,
+    "ic_inf": 0.9715620176721329,
+    "ic_sup": 1.7227585289229952
+   }
+  },
+  {
+   "grupo": "Cerebrovascular",
+   "curto": "AVC",
+   "fonte": "SIA",
+   "rotulo": "Acompanhamento por AVC (SIA)",
+   "n": 248,
+   "prevalencia": 0.012696462396969232,
+   "taxa": 0.1693548387096774,
+   "taxa_ic": [
+    0.1278015041834678,
+    0.22099551743647106
+   ],
+   "taxa_sem": 0.14358309567021002,
+   "rr": 1.1794900919162616,
+   "rr_ic": [
+    0.8934161671245517,
+    1.557165549629777
+   ],
+   "or_ajustado": {
+    "or": 1.108635906938253,
+    "ic_inf": 0.7831029378559553,
+    "ic_sup": 1.5694917165269013
+   }
+  },
+  {
+   "grupo": "Tromboembolismo",
+   "curto": "TEV",
+   "fonte": "SIH",
+   "rotulo": "Internação prévia por TEV (SIH)",
+   "n": 107,
+   "prevalencia": 0.005477909179337531,
+   "taxa": 0.21495327102803738,
+   "taxa_ic": [
+    0.14772120660505175,
+    0.30194390108014946
+   ],
+   "taxa_sem": 0.14351899516112426,
+   "rr": 1.4977339465533193,
+   "rr_ic": [
+    1.0410375654614252,
+    2.1547800474077143
+   ],
+   "or_ajustado": {
+    "or": 1.3305794996743618,
+    "ic_inf": 0.8261493201899712,
+    "ic_sup": 2.1430046139196306
+   }
+  },
+  {
+   "grupo": "Tromboembolismo",
+   "curto": "TEV",
+   "fonte": "SIA",
+   "rotulo": "Acompanhamento por TEV (SIA)",
+   "n": 68,
+   "prevalencia": 0.0034812880765883376,
+   "taxa": 0.27941176470588236,
+   "taxa_ic": [
+    0.18677805007008424,
+    0.3956365954834669
+   ],
+   "taxa_sem": 0.1434369380940149,
+   "rr": 1.9479763610315188,
+   "rr_ic": [
+    1.327834906524328,
+    2.8577437484831436
+   ],
+   "or_ajustado": {
+    "or": 1.996173132894565,
+    "ic_inf": 1.1545877710597348,
+    "ic_sup": 3.4511946829583615
+   }
+  },
+  {
+   "grupo": "DPOC",
+   "curto": "DPOC",
+   "fonte": "SIH",
+   "rotulo": "Internação prévia por DPOC (SIH)",
+   "n": 264,
+   "prevalencia": 0.01351558900322531,
+   "taxa": 0.19696969696969696,
+   "taxa_ic": [
+    0.1534878747629006,
+    0.24914412863014956
+   ],
+   "taxa_sem": 0.14318335149722353,
+   "rr": 1.3756466440409898,
+   "rr_ic": [
+    1.0756433728765755,
+    1.7593225942539052
+   ],
+   "or_ajustado": {
+    "or": 1.3077289454933247,
+    "ic_inf": 0.9544249995517077,
+    "ic_sup": 1.7918170581075943
+   }
+  },
+  {
+   "grupo": "DPOC",
+   "curto": "DPOC",
+   "fonte": "SIA",
+   "rotulo": "Acompanhamento por DPOC (SIA)",
+   "n": 345,
+   "prevalencia": 0.017662417447396713,
+   "taxa": 0.1855072463768116,
+   "taxa_ic": [
+    0.14803266620729696,
+    0.22990849677326494
+   ],
+   "taxa_sem": 0.14316239316239315,
+   "rr": 1.2957819597663855,
+   "rr_ic": [
+    1.0359412490867423,
+    1.620797404038328
+   ],
+   "or_ajustado": {
+    "or": 1.2238537595735102,
+    "ic_inf": 0.9223713224715122,
+    "ic_sup": 1.6238774865731755
+   }
+  }
+ ],
+ "ajustado_grupos": {
+  "Idade (a cada 10 anos)": {
+   "or": 0.9535816401889016,
+   "ic_inf": 0.9245634536860939,
+   "ic_sup": 0.9835105864070696
+  },
+  "Sexo feminino": {
+   "or": 0.9058359452128059,
+   "ic_inf": 0.8349221869698372,
+   "ic_sup": 0.9827727331304236
+  },
+  "Internada em 2024": {
+   "or": 1.0673490642667183,
+   "ic_inf": 0.9815189560928925,
+   "ic_sup": 1.160684689703762
+  },
+  "Região Norte (ref. Sudeste)": {
+   "or": 0.8601624901149961,
+   "ic_inf": 0.6672749017933128,
+   "ic_sup": 1.108807640467807
+  },
+  "Região Nordeste (ref. Sudeste)": {
+   "or": 0.840233073014275,
+   "ic_inf": 0.730229529773233,
+   "ic_sup": 0.9668078161756235
+  },
+  "Região Centro-Oeste (ref. Sudeste)": {
+   "or": 0.9830539632996679,
+   "ic_inf": 0.8228837841087863,
+   "ic_sup": 1.1744004602130136
+  },
+  "Região Sul (ref. Sudeste)": {
+   "or": 1.2009974588378136,
+   "ic_inf": 1.092512058313147,
+   "ic_sup": 1.3202553556818062
+  },
+  "Internação prévia por IC (SIH)": {
+   "or": 1.5837407629833047,
+   "ic_inf": 1.3633174472241831,
+   "ic_sup": 1.839802468193959
+  },
+  "Acompanhamento por IC (SIA)": {
+   "or": 1.1074162501326736,
+   "ic_inf": 0.9831143307340113,
+   "ic_sup": 1.2474345177557133
+  },
+  "Internação prévia por Edema (SIH)": {
+   "or": 1.7179621493477668,
+   "ic_inf": 1.3747124026012938,
+   "ic_sup": 2.1469173777779527
+  },
+  "Acompanhamento por Edema (SIA)": {
+   "or": 1.2680229987399834,
+   "ic_inf": 1.0161310787843123,
+   "ic_sup": 1.5823571967281937
+  },
+  "Internação prévia por Infecção (SIH)": {
+   "or": 1.5007353400732495,
+   "ic_inf": 1.3123028018267717,
+   "ic_sup": 1.7162247598722042
+  },
+  "Acompanhamento por Infecção (SIA)": {
+   "or": 1.0344061339370083,
+   "ic_inf": 0.8755221987055009,
+   "ic_sup": 1.2221232671296576
+  },
+  "Internação prévia por DIC (SIH)": {
+   "or": 1.383716502073605,
+   "ic_inf": 1.2105477392949437,
+   "ic_sup": 1.5816570433033645
+  },
+  "Acompanhamento por DIC (SIA)": {
+   "or": 1.1400902227894687,
+   "ic_inf": 1.0078010400140065,
+   "ic_sup": 1.2897443686722883
+  },
+  "Internação prévia por Arritmia (SIH)": {
+   "or": 1.2347805164422068,
+   "ic_inf": 0.9690507942011307,
+   "ic_sup": 1.5733777144697623
+  },
+  "Acompanhamento por Arritmia (SIA)": {
+   "or": 1.0689097983777476,
+   "ic_inf": 0.8449858071689842,
+   "ic_sup": 1.3521743766276784
+  },
+  "Internação prévia por Valvopatia (SIH)": {
+   "or": 0.5915707311638267,
+   "ic_inf": 0.3452554927550122,
+   "ic_sup": 1.0136143734519172
+  },
+  "Acompanhamento por Valvopatia (SIA)": {
+   "or": 1.0658235328658527,
+   "ic_inf": 0.7538893461721248,
+   "ic_sup": 1.5068256488549518
+  },
+  "Internação prévia por HAS (SIH)": {
+   "or": 1.7025100116130432,
+   "ic_inf": 1.1174514364534551,
+   "ic_sup": 2.5938848392749603
+  },
+  "Acompanhamento por HAS (SIA)": {
+   "or": 0.9038680641153002,
+   "ic_inf": 0.7083570920882282,
+   "ic_sup": 1.1533412828819158
+  },
+  "Internação prévia por DM (SIH)": {
+   "or": 1.7228488139968523,
+   "ic_inf": 1.29055370217455,
+   "ic_sup": 2.2999492627769045
+  },
+  "Acompanhamento por DM (SIA)": {
+   "or": 1.2081599327986994,
+   "ic_inf": 0.9895384644089879,
+   "ic_sup": 1.4750820465498016
+  },
+  "Internação prévia por Sangramento (SIH)": {
+   "or": 1.283659992818177,
+   "ic_inf": 0.6662002065498933,
+   "ic_sup": 2.4734050829786947
+  },
+  "Internação prévia por AVC (SIH)": {
+   "or": 1.2937413776803697,
+   "ic_inf": 0.9715620176721329,
+   "ic_sup": 1.7227585289229952
+  },
+  "Acompanhamento por AVC (SIA)": {
+   "or": 1.108635906938253,
+   "ic_inf": 0.7831029378559553,
+   "ic_sup": 1.5694917165269013
+  },
+  "Internação prévia por TEV (SIH)": {
+   "or": 1.3305794996743618,
+   "ic_inf": 0.8261493201899712,
+   "ic_sup": 2.1430046139196306
+  },
+  "Acompanhamento por TEV (SIA)": {
+   "or": 1.996173132894565,
+   "ic_inf": 1.1545877710597348,
+   "ic_sup": 3.4511946829583615
+  },
+  "Internação prévia por DPOC (SIH)": {
+   "or": 1.3077289454933247,
+   "ic_inf": 0.9544249995517077,
+   "ic_sup": 1.7918170581075943
+  },
+  "Acompanhamento por DPOC (SIA)": {
+   "or": 1.2238537595735102,
+   "ic_inf": 0.9223713224715122,
+   "ic_sup": 1.6238774865731755
+  }
+ },
+ "sia_qualquer": 0.7737162750217581,
  "primeiro_evento_base": "2022-01-01",
  "regiao_nao_informada": 0,
  "ajustado": {
   "Idade (a cada 10 anos)": {
-   "or": 0.9516642718961886,
-   "ic_inf": 0.9230738891244804,
-   "ic_sup": 0.9811401850643943
+   "or": 0.9516530087221364,
+   "ic_inf": 0.9230304665705771,
+   "ic_sup": 0.9811631162888023
   },
   "Sexo feminino": {
-   "or": 0.9042795330081261,
-   "ic_inf": 0.8338490265630234,
-   "ic_sup": 0.9806589055909755
-  },
-  "Diabetes": {
-   "or": 1.2996741448969955,
-   "ic_inf": 1.0980298293509694,
-   "ic_sup": 1.5383488114454706
-  },
-  "Hipertensão": {
-   "or": 1.0354263256660843,
-   "ic_inf": 0.8551120940358358,
-   "ic_sup": 1.2537627328159837
-  },
-  "Doença isquêmica": {
-   "or": 1.112383226192774,
-   "ic_inf": 1.0019126382702386,
-   "ic_sup": 1.2350342681088031
-  },
-  "Internação prévia (≥1)": {
-   "or": 1.619833852501575,
-   "ic_inf": 1.486703123526537,
-   "ic_sup": 1.764886121639509
+   "or": 0.9035371129182674,
+   "ic_inf": 0.8332241015971762,
+   "ic_sup": 0.979783605461953
   },
   "Internada em 2024": {
-   "or": 1.029474577643802,
-   "ic_inf": 0.9494274498440861,
-   "ic_sup": 1.1162705546262923
+   "or": 1.0309132206134017,
+   "ic_inf": 0.9507190895688142,
+   "ic_sup": 1.1178718089246602
   },
   "Região Norte (ref. Sudeste)": {
-   "or": 0.8690963077595237,
-   "ic_inf": 0.6749045103944731,
-   "ic_sup": 1.1191633490784598
+   "or": 0.8767016382915532,
+   "ic_inf": 0.6808981396651073,
+   "ic_sup": 1.1288116647831117
   },
   "Região Nordeste (ref. Sudeste)": {
-   "or": 0.8363033348979902,
-   "ic_inf": 0.7275768151402334,
-   "ic_sup": 0.9612775632861486
+   "or": 0.8382102876015859,
+   "ic_inf": 0.7292092661688361,
+   "ic_sup": 0.9635046053823171
   },
   "Região Centro-Oeste (ref. Sudeste)": {
-   "or": 0.9984883588747498,
-   "ic_inf": 0.8365938687330705,
-   "ic_sup": 1.191712060140013
+   "or": 0.9988158217614697,
+   "ic_inf": 0.836875100101519,
+   "ic_sup": 1.1920931160217574
   },
   "Região Sul (ref. Sudeste)": {
-   "or": 1.201089250170305,
-   "ic_inf": 1.093541192452415,
-   "ic_sup": 1.3192144903470933
+   "or": 1.199661995098782,
+   "ic_inf": 1.0922094560000994,
+   "ic_sup": 1.3176858107006344
+  },
+  "Internação prévia (≥1)": {
+   "or": 1.6621203760952465,
+   "ic_inf": 1.5311452775376566,
+   "ic_sup": 1.8042991642659854
+  },
+  "Acompanhamento DM (SIA)": {
+   "or": 1.2583363984495846,
+   "ic_inf": 1.0325522163511807,
+   "ic_sup": 1.5334919305664816
+  },
+  "Acompanhamento HAS (SIA)": {
+   "or": 0.9303186966119883,
+   "ic_inf": 0.7309969514335215,
+   "ic_sup": 1.1839897219387223
+  },
+  "Acompanhamento DIC (SIA)": {
+   "or": 1.1127865214832342,
+   "ic_inf": 0.9899614616176983,
+   "ic_sup": 1.2508505536884817
   }
  }
 }

@@ -10,6 +10,8 @@ import pandas as pd
 import pyarrow.compute as pc
 import pyarrow.dataset as ds
 
+from grupos_cid import agrupar
+
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA, SAIDA = RAIZ / "dados" / "nexus", RAIZ / "dados" / "agregados" / "modelos.json"
 REGIAO = {"1": "Norte", "2": "Nordeste", "3": "Sudeste", "4": "Sul", "5": "Centro-Oeste"}
@@ -62,15 +64,16 @@ previas = c[["patient_id", "entrada"]].merge(ep[["patient_id", "entrada", "saida
                                             suffixes=("", "_prev"))
 previas = previas[(previas["saida"] < previas["entrada"]) & (previas["entrada_prev"] >= previas["entrada"] - pd.Timedelta(days=365))]
 c["previas"] = c["patient_id"].map(previas.groupby("patient_id").size()).fillna(0).astype(int)
-hist = eventos.to_table(columns=["patient_id", "dt_atend", "grupo_cardiometabolico"],
-                        filter=ds.field("patient_id").isin(ic) & ds.field("grupo_cardiometabolico").isin(
-                            ["E10-E14", "I10-I15", "I20-I25"])).to_pandas()
-hist = hist.merge(c[["patient_id", "entrada"]], on="patient_id")
-hist["data"] = pd.to_datetime(hist["dt_atend"])
+# comorbidades: só SIA (acompanhamento especializado, sim/não), agrupadas pela tabela clínica
+hist = eventos.to_table(columns=["patient_id", "dt_atend", "cidpri"],
+                        filter=(ds.field("base") != "sih_sp") & ds.field("patient_id").isin(ic)).to_pandas()
+hist = hist[hist["cidpri"] != "000"].merge(c[["patient_id", "entrada"]], on="patient_id")
+hist["data"] = pd.to_datetime(hist["dt_atend"], errors="coerce")
 mes = hist["entrada"].dt.to_period("M").dt.to_timestamp()
 hist = hist[(hist["data"] >= hist["entrada"] - pd.Timedelta(days=365)) & (hist["data"] < mes)]
-for nome, grupo in [("dm", "E10-E14"), ("has", "I10-I15"), ("dic", "I20-I25")]:
-    c[nome] = c["patient_id"].isin(hist.loc[hist["grupo_cardiometabolico"] == grupo, "patient_id"])
+hist["grupo"] = agrupar(hist["cidpri"])
+for nome, grupo in [("dm", "Diabetes e complicações"), ("has", "Hipertensão"), ("dic", "Coronariana")]:
+    c[nome] = c["patient_id"].isin(hist.loc[hist["grupo"] == grupo, "patient_id"])
 cod = c["munpac"].astype(str).str[:2]
 c["regiao"] = cod.where(cod.isin(UFS)).str[:1].map(REGIAO).fillna("Não informada")
 c["fem"] = c["sexo"] == "FEMININO"
@@ -91,8 +94,8 @@ c["perm"] = c["diarias"].fillna(0)
 c["raca"] = c["raca"].fillna("N/A")
 
 X = pd.DataFrame({
-    "Idade": c["idade"], "Sexo feminino": c["fem"] * 1, "Diabetes": c["dm"] * 1, "Hipertensão": c["has"] * 1,
-    "Doença isquêmica": c["dic"] * 1, "Internações prévias (365 d)": c["previas"], "Atendimentos ambulatoriais (365 d)": c["ambulatorio"],
+    "Idade": c["idade"], "Sexo feminino": c["fem"] * 1, "Acompanhamento DM (SIA)": c["dm"] * 1, "Acompanhamento HAS (SIA)": c["has"] * 1,
+    "Acompanhamento DIC (SIA)": c["dic"] * 1, "Internações prévias (365 d)": c["previas"], "Atendimentos ambulatoriais (365 d)": c["ambulatorio"],
     "Dias de UTI": c["uti_dias"], "Dias de internação": c["perm"], "Passou pela UTI": (c["uti_dias"] > 0) * 1})
 for g in ["Norte", "Nordeste", "Centro-Oeste", "Sul"]:
     X["Região " + g] = (c["regiao"] == g) * 1
