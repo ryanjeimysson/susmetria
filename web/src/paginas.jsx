@@ -353,11 +353,24 @@ export function Oportunidades({ dados }) {
   return (
     <>
       <Titulo titulo="Mapa de Oportunidades" sub="Visualize diferenças regionais e identifique padrões que merecem investigação." />
+      <Cartao titulo="Reinternação por estado" sub="Estado de residência · passe o mouse no mapa"
+              nota={`Estados com menos de 10 casos ficam ocultos (${perfis.filter((p) => p.dimensao === "Estado" && p.taxa == null).map((p) => p.grupo).join(", ")}). Linha tracejada = média da coorte (${porcento(media)}). IC 95% de Wilson.`}>
+        <div className="mapa-estados">
+          <Mapa mapa={mapa} linhas={dim("Estado")} media={media} />
+          <div className="lista-uf">
+            <table className="tabela-uf">
+              <thead><tr><th>UF</th><th>n</th><th>Taxa</th><th>IC 95%</th></tr></thead>
+              <tbody>{(() => { const est = dim("Estado"); const max = est[0]?.taxa || 1; return est.map((l) => (
+                <tr key={l.grupo} className={l.taxa > media ? "acima" : ""}>
+                  <td>{l.grupo}</td><td>{numero(l.n)}</td>
+                  <td className="taxa-barra"><span><i style={{ width: `${(100 * l.taxa) / max}%` }} /><b style={{ left: `${(100 * media) / max}%` }} /></span>{porcento(l.taxa)}</td>
+                  <td>{porcento(l.ic_inf)}–{porcento(l.ic_sup)}</td>
+                </tr>)); })()}</tbody>
+            </table>
+          </div>
+        </div>
+      </Cartao>
       <div className="grade">
-        <Cartao titulo="Reinternação por estado" sub="Estado de residência · passe o mouse"><Mapa mapa={mapa} linhas={dim("Estado")} media={media} /></Cartao>
-        <Cartao titulo="Ranking por estado" nota="Estados com menos de 10 casos foram ocultados. IC 95% de Wilson.">{barras(dim("Estado"))}
-          <table className="tabela-uf"><thead><tr><th>UF</th><th>Pacientes</th><th>Reinternações</th><th>Taxa</th><th>IC 95%</th></tr></thead>
-            <tbody>{dim("Estado").map((l) => <tr key={l.grupo}><td>{l.grupo}</td><td>{numero(l.n)}</td><td>{numero(l.reint)}</td><td>{porcento(l.taxa)}</td><td>{porcento(l.ic_inf)} a {porcento(l.ic_sup)}</td></tr>)}</tbody></table></Cartao>
         <Cartao titulo="Reinternação por região">{barras(dim("Região"))}</Cartao>
         <Cartao titulo="Registro de remédios por região" nota="Registro no SUS (APAC), não uso real.">
           <Colunas categorias={REGIOES} formato={porcento}

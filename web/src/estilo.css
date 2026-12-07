@@ -182,3 +182,19 @@ header .fonte-topo + em { margin-left: 0; }
 .tabela-uf th, .tabela-uf td { padding: 6px 8px; text-align: right; border-bottom: 1px solid #E3E8EE; }
 .tabela-uf th:first-child, .tabela-uf td:first-child { text-align: left; font-weight: 600; }
 .tabela-uf th { color: #5B6B7A; font-weight: 500; }
+
+.mapa-estados { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+.mapa-estados .mapa svg { max-height: 560px; }
+.lista-uf { max-height: 560px; font-size: 12.5px; overflow-y: auto; border: 1px solid #E3E8EE; border-radius: 12px; }
+.lista-uf .tabela-uf { margin-top: 0; }
+.lista-uf thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
+.tabela-uf tr.acima td:first-child { color: #E5484D; }
+.taxa-barra { white-space: nowrap; }
+.taxa-barra span { position: relative; display: inline-block; width: 70px; height: 8px; margin-right: 8px; background: #EEF2F7; border-radius: 4px; vertical-align: middle; }
+.taxa-barra i { position: absolute; left: 0; top: 0; bottom: 0; background: #1460E6; border-radius: 4px; }
+.tabela-uf tr.acima .taxa-barra i { background: #E5484D; }
+.taxa-barra b { position: absolute; top: -3px; bottom: -3px; border-left: 1.5px dashed #012032; }
+@media (max-width: 1000px) { .mapa-estados { grid-template-columns: 1fr; } .lista-uf { max-height: none; } }
+.lista-uf td, .lista-uf th { white-space: nowrap; padding: 7px 8px; }
+.lista-uf .taxa-barra span { width: 52px; }
+@media (max-width: 1200px) { .mapa-estados { grid-template-columns: 1fr; } .lista-uf { max-height: 420px; } }
