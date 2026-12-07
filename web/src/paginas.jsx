@@ -101,9 +101,9 @@ export function VisaoGeral({ dados, filtro, setFiltro }) {
       <Titulo titulo="Panorama Cardiovascular" sub="Uma visão integrada das internações, reinternações e trajetórias assistenciais de pacientes com insuficiência cardíaca." />
       <Filtros filtro={filtro} setFiltro={setFiltro} />
       <div className="kpis cinco">
-        <Kpi rotulo="Pacientes analisados" icone="fa-users" valor={soma(s.obito)} legenda="adultos internados por I50" />
+        <Kpi rotulo="Pacientes analisados" icone="fa-users" valor={soma(s.obito)} legenda="adultos na coorte: 1ª internação por I50, 2023–2024" />
         <Kpi rotulo="Internações registradas" icone="fa-hospital" cor={TEAL} valor={s.episodios.total} legenda="episódios por insuficiência cardíaca" />
-        <Kpi rotulo="Taxa de reinternação" icone="fa-rotate-left" cor={LARANJA} valor={taxa(total)} formato={porcento} legenda="em até 30 dias após a alta" />
+        <Kpi rotulo="Taxa de reinternação" icone="fa-rotate-left" cor={LARANJA} valor={taxa(total)} formato={porcento} legenda={total?.[1] != null ? `${numero(total[1])} reinternações entre ${numero(total[0])} com alta viva` : "2 a 30 dias após a alta"} />
         <Kpi rotulo="Mortalidade hospitalar" icone="fa-heart-crack" valor={parte(s.obito, "sim")} formato={porcento} legenda="no primeiro episódio" />
         <Kpi rotulo="Idade média" icone="fa-calendar" cor={TEAL} valor={s.idade_media} formato={(v) => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} legenda="anos" />
       </div>
@@ -135,13 +135,15 @@ export function VisaoGeral({ dados, filtro, setFiltro }) {
       </div>
 
       <h2>Principais observações</h2>
+      <p className="nota">Dois denominadores: a coorte tem {numero(dados.resumo.pacientes)} pacientes (todos com a 1ª internação por I50). Destes, {numero(dados.resumo.elegiveis)} tiveram alta com vida e 30 dias de acompanhamento; é sobre eles que se mede a reinternação ({numero(dados.resumo.reinternados)} no total). Reinternação = nova internação de 2 a 30 dias após a alta; entradas com até 1 dia de intervalo contam como o mesmo episódio.</p>
+
       <div className="grade tres">
         <Cartao className="obs"><em>DADO REAL · SEM AJUSTE</em><h3>Quem já tinha internado volta mais</h3>
           <p>{taxa(ant[0]) == null || taxa(ant[1]) == null ? "Grupo pequeno neste recorte." : `${porcento(taxa(ant[0]))} contra ${porcento(taxa(ant[1]))} entre quem não tinha internação anterior.`}</p></Cartao>
-        <Cartao className="obs"><em>DADO REAL · SEM AJUSTE</em><h3>A UTI quase não muda</h3>
-          <p>{taxa(s.f_uti.sim) == null || taxa(s.f_uti.nao) == null ? "Grupo pequeno neste recorte." : `${porcento(taxa(s.f_uti.sim))} com UTI e ${porcento(taxa(s.f_uti.nao))} sem UTI voltaram em 30 dias.`}</p></Cartao>
-        <Cartao className="obs"><em>BRASIL · SEM AJUSTE</em><h3>Há diferença entre regiões</h3>
-          <p>{porRegiao[0].grupo}: {porcento(porRegiao[0].taxa)}; {porRegiao.at(-1).grupo}: {porcento(porRegiao.at(-1).taxa)}. Média nacional: {porcento(media)}.</p></Cartao>
+        <Cartao className="obs"><em>DADO REAL · SEM AJUSTE</em><h3>Reinternação parecida com e sem UTI</h3>
+          <p>{taxa(s.f_uti.sim) == null || taxa(s.f_uti.nao) == null ? "Grupo pequeno neste recorte." : `Proporções próximas entre os grupos: ${porcento(taxa(s.f_uti.sim))} com UTI e ${porcento(taxa(s.f_uti.nao))} sem UTI tiveram reinternação em 30 dias.`}</p></Cartao>
+        <Cartao className="obs"><em>COORTE · SEM AJUSTE</em><h3>Há diferença entre regiões</h3>
+          <p>{porRegiao[0].grupo}: {porcento(porRegiao[0].taxa)}; {porRegiao.at(-1).grupo}: {porcento(porRegiao.at(-1).taxa)}. Média da coorte analisada: {porcento(media)}.</p></Cartao>
       </div>
 
       <h2>Quatro dimensões conectadas</h2>
@@ -149,7 +151,7 @@ export function VisaoGeral({ dados, filtro, setFiltro }) {
         {[["perfis", "Perfil dos pacientes", "Quem são e o que carregam de histórico."],
           ["trajetorias", "Trajetórias assistenciais", "O caminho antes e depois da internação."],
           ["trajetorias", "Continuidade do tratamento", "Registros de medicamentos após a alta."],
-          ["preditiva", "Inteligência preditiva", "Próxima etapa: modelos de risco."]].map(([id, t, d], i) => (
+          ["preditiva", "Inteligência preditiva", "Modelos de risco e o desempenho deles."]].map(([id, t, d], i) => (
           <a className="cartao passo" href={`#/${id}`} key={t}><b>{i + 1}</b><h3>{t}</h3><p>{d}</p></a>
         ))}
       </div>
@@ -357,7 +359,7 @@ export function Preditiva({ dados }) {
       </div>
 
       <p className="info"><i className="fa-solid fa-triangle-exclamation" />
-        O desempenho foi modesto (AUC perto de 0,58): os modelos ordenam os pacientes só um pouco melhor que o acaso. Com dados administrativos, sem exames nem gravidade clínica, isso é esperado.
+        O desempenho foi modesto (AUC perto de 0,58). A AUC não é percentual de acerto: ela mede a chance de o modelo dar risco maior a quem reinternou do que a quem não reinternou (0,5 = acaso). Aqui a capacidade de separar os dois grupos é limitada. Com dados administrativos, sem exames nem gravidade clínica, isso é esperado.
         Não servem para decidir sobre um paciente. Validação temporal interna, não externa.</p>
 
       <Cartao titulo="Como o modelo se saiu com os pacientes de 2024" sub="Modelos treinados só com 2023. Intervalo de 95% do AUC por reamostragem.">
