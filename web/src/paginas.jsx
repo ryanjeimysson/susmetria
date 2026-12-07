@@ -357,7 +357,7 @@ export function Oportunidades({ dados }) {
               nota={`Estados com menos de 10 casos ficam ocultos (${perfis.filter((p) => p.dimensao === "Estado" && p.taxa == null).map((p) => p.grupo).join(", ")}). Linha tracejada = média da coorte (${porcento(media)}). IC 95% de Wilson.`}>
         <div className="mapa-estados">
           <Mapa mapa={mapa} linhas={dim("Estado")} media={media} />
-          <div className="lista-uf">
+          <div className="coluna-uf"><div className="lista-uf">
             <table className="tabela-uf">
               <thead><tr><th>UF</th><th>n</th><th>Taxa</th><th>IC 95%</th></tr></thead>
               <tbody>{(() => { const est = dim("Estado"); const max = est[0]?.taxa || 1; return est.map((l) => (
@@ -368,6 +368,11 @@ export function Oportunidades({ dados }) {
                 </tr>)); })()}</tbody>
             </table>
           </div>
+          <p className="legenda-uf">
+            <span><i className="vermelho" />Acima da média da coorte ({porcento(media)})</span>
+            <span><i className="azul" />Igual ou abaixo da média</span>
+            <small>Se o IC 95% do estado inclui {porcento(media)}, a diferença pode ser acaso.</small>
+          </p></div>
         </div>
       </Cartao>
       <div className="grade">

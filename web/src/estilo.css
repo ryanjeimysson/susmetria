@@ -198,3 +198,10 @@ header .fonte-topo + em { margin-left: 0; }
 .lista-uf td, .lista-uf th { white-space: nowrap; padding: 7px 8px; }
 .lista-uf .taxa-barra span { width: 52px; }
 @media (max-width: 1200px) { .mapa-estados { grid-template-columns: 1fr; } .lista-uf { max-height: 420px; } }
+.coluna-uf { min-width: 0; }
+.legenda-uf { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 2px 0; font-size: 12.5px; color: #3B4A5C; }
+.legenda-uf span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda-uf i { width: 18px; height: 8px; border-radius: 4px; }
+.legenda-uf i.vermelho { background: #E5484D; }
+.legenda-uf i.azul { background: #1460E6; }
+.legenda-uf small { flex-basis: 100%; color: #6B7A8C; font-size: 12px; }
