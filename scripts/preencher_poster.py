@@ -109,7 +109,7 @@ caixa((130, 2694, 745, 2838),
       "Desfecho: nova internação por qualquer causa entre 2 e 30 dias após a alta (entrada até 1 dia depois da alta = mesma internação). Contados atendimento_id distintos.",
       28, NAVY)
 caixa((130, 2849, 745, 2992),
-      "Análise: proporções com IC 95% (Wilson), RR e regressão logística ajustada. Motivos: CID principal agrupado (proposta da mentoria inspirada no OPTIMIZE-HF; não validada). Modelos: RL, Random Forest e XGBoost, treino 2023, teste 2024.",
+      "Análise: proporções com IC 95% (Wilson), RR e regressão logística ajustada. Motivos: CID principal agrupado (proposta da mentoria inspirada no OPTIMIZE-HF³; não validada). Modelos: RL, Random Forest e XGBoost, treino 2023, teste 2024.",
       28, NAVY)
 
 r = achar("Histórico de 365 dias"); limpar((r.x0, r.y0, 745, 2680))
@@ -142,13 +142,18 @@ for antigo, novo in [("Diabetes (%)", "Diabetes reg.* (%)"), ("Hipertensão (%)"
 linha(904, 2318, "% (IC 95% Wilson). *CID principal (SIA/SIH) em 365 d: não é prevalência.", 18, NAVY)
 trocar("Internações prévias", "Internação prévia ≥1", 24, NAVY)
 
-r = achar("Se a regressão for executada, preencher:"); limpar(r)
-linha(r.x0, r.y0, f"Regressão logística (n = {br(S['final'])}):", 25, NAVY)
-for ph, novo in [("Fator: [nome]", "Fator: internação prévia (≥1 em 365 dias)"), ("OR ajustado: [valor]", f"OR ajustado: {dec(a['or'])}"),
-                 ("IC 95%: [limite inferior–superior]", f"IC 95%: {dec(a['ic_inf'])}–{dec(a['ic_sup'])}"),
-                 ("Ajuste por: [variáveis incluídas]", "Ajuste por: idade, sexo, diabetes, HAS, DIC, região, ano")]:
-    r = achar(ph); limpar(r)
-    caixa((r.x0, r.y0, 1500, r.y1 + 2), novo, 26, NAVY, min_tam=20)
+limpar(*[achar(t) for t in ["Se a regressão for executada, preencher:", "Fator: [nome]", "OR ajustado: [valor]",
+                              "IC 95%: [limite inferior–superior]", "Ajuste por: [variáveis incluídas]"]])
+trocar("3  Associações ajustadas", "3  Associações ajustadas e modelos", 28, NAVY, "arialb")
+caixa((904, 2492, 1500, 2580),
+      f"Regressão logística (n = {br(S['final'])}): internação prévia (≥1 em 365 d), OR ajustado {dec(a['or'])} (IC 95% {dec(a['ic_inf'])}–{dec(a['ic_sup'])}); "
+      "ajuste por idade, sexo, diabetes, HAS, DIC, região e ano.", 23, NAVY, min_tam=18)
+linha(904, 2600, "Modelos preditivos (treino 2023, teste 2024)", 22, NAVY, "arialb")
+linha(904, 2630, f"Regressão logística: AUC {d3(ML['Regressão logística']['auc'])} (IC 95% {d3(ML['Regressão logística']['auc_ic'][0])}–{d3(ML['Regressão logística']['auc_ic'][1])})", 19, NAVY)
+linha(904, 2654, f"RF {d3(ML['Random Forest']['auc'])} · XGBoost {d3(ML['XGBoost']['auc'])} · só internação prévia {d3(md['auc_so_internacao_previa'])}", 19, NAVY)
+linha(904, 2678, f"Calibração: Brier {d3(ML['Regressão logística']['brier'])} vs {d3(md['brier_referencia'])} sem modelo; décimos até {pc(cal)} p.p.", 19, NAVY)
+linha(904, 2702, "AUC não é % de acerto (0,5 = acaso): separa pouco os grupos;", 19, NAVY)
+linha(904, 2726, "desempenho modesto, não serve para decisão individual.", 19, NAVY)
 
 limpar((904, 2880, 1500, 2960))
 caixa((904, 2880, 1500, 3030),
@@ -157,34 +162,28 @@ caixa((904, 2880, 1500, 3030),
       f"3) Gradiente 0/1/2+: RR {dec(G['1']['rr'])} e {dec(G['2+']['rr'])}. 4) Modelos com AUC {d3(ML['Regressão logística']['auc'])} no teste de 2024: desempenho modesto.", 26, NAVY, min_tam=16)
 
 # ---- retrato da afecção
-trocar("Comorbidades investigadas", "Comorbidades registradas", 28, NAVY)
-trocar("O dashboard apresentará perfil dos pacientes,", "O dashboard apresenta perfil dos pacientes,", 28, NAVY)
-limpar((1642, 1530, 2270, 1600))
-caixa((1642, 1532, 2270, 1604), "Recortes por idade, sexo e região (mapa por UF), com denominadores e definições explícitos.", 28, NAVY)
-r = achar("[Inserir imagem do dashboard validado]"); limpar(r)
-pg.insert_image(pymupdf.Rect(1642, 1613, 2270, 1613 + 628 * 328 / 2355), filename=str(RAIZ / "entrega" / "img" / "kpis.png"))
-caixa((1642, 1712, 2270, 1782),
-      f"Dashboard interativo (mesma coorte): {URL}", 24, NAVY, min_tam=18)
+trocar("Comorbidades investigadas", "Registro* (CID principal, SIA/SIH, 365 d)", 26, NAVY)
+limpar(achar("O dashboard apresentará perfil dos pacientes,"), (1642, 1447, 2270, 1610),
+       achar("[Inserir imagem do dashboard validado]"))
+linha(1642, 1420, "Reinternação em 30 dias por número de", 25, NAVY, "arialb")
+linha(1642, 1450, "internações prévias (365 dias)", 25, NAVY, "arialb")
+for i, (g, rot) in enumerate([("0", "Nenhuma"), ("1", "Uma"), ("2+", "Duas ou mais")]):
+    y = 1500 + i * 64
+    v = G[g]
+    linha(1642, y, rot, 22, NAVY)
+    larg = 330 * v["taxa"] / G["2+"]["taxa"]
+    forma = pg.new_shape(); forma.draw_rect(pymupdf.Rect(1810, y - 2, 1810 + larg, y + 28))
+    forma.finish(fill=VERMELHO if g == "2+" else (20 / 255, 96 / 255, 230 / 255), color=None); forma.commit()
+    linha(1818 + larg, y, f"{pc(v['taxa'])}%", 24, NAVY, "arialb")
+    linha(1810, y + 32, f"n = {br(v['n'])} · IC 95% {pc(v['ic'][0])}–{pc(v['ic'][1])}" + ("" if g == "0" else f" · RR {dec(v['rr'])}"), 17, NAVY)
+caixa((1642, 1700, 2262, 1782), f"Associação, não causa (IC 95% de Wilson; RR contra nenhuma). Dashboard interativo: {URL}", 20, NAVY, min_tam=16)
 
 # ---- conclusão
 limpar((1642, 2552, 2270, 2700))
 caixa((1642, 2552, 2270, 2740),
       f"Na coorte analisada, {pc(d['taxa'])}% tiveram reinternação registrada em até 30 dias. Quem já vinha internando é o grupo de maior risco "
-      f"({pc(G['2+']['taxa'])}% com duas ou mais internações prévias, contra {pc(G['0']['taxa'])}% sem nenhuma): marcador de gravidade, não causa. Os modelos discriminaram pouco (AUC {d3(ML['Regressão logística']['auc'])}). "
+      f"({pc(G['2+']['taxa'])}% com duas ou mais internações prévias, contra {pc(G['0']['taxa'])}% sem nenhuma), o que sugere um marcador de gravidade, não uma causa. Os modelos discriminaram pouco (AUC {d3(ML['Regressão logística']['auc'])}). "
       f"Que dados (motivo das internações, gravidade clínica, seguimento ambulatorial) elevariam a discriminação de um modelo só com registros administrativos?", 28, BRANCO, min_tam=18)
-
-# ---- modelos preditivos (espaço livre do cartão 2)
-caixa_fundo = pymupdf.Rect(112, 1960, 760, 2116)
-forma = pg.new_shape()
-forma.draw_rect(caixa_fundo, radius=0.08)
-forma.finish(fill=(234 / 255, 245 / 255, 252 / 255), color=None)
-forma.commit()
-linha(130, 1968, "Modelos preditivos (treino 2023, teste 2024)", 25, NAVY, "arialb")
-linha(130, 1998, f"Regressão logística: AUC {d3(ML['Regressão logística']['auc'])} (IC 95% {d3(ML['Regressão logística']['auc_ic'][0])}–{d3(ML['Regressão logística']['auc_ic'][1])})", 20, NAVY)
-linha(130, 2022, f"RF {d3(ML['Random Forest']['auc'])} · XGBoost {d3(ML['XGBoost']['auc'])} · só internação prévia {d3(md['auc_so_internacao_previa'])}", 20, NAVY)
-linha(130, 2046, f"Calibração: Brier {d3(ML['Regressão logística']['brier'])} vs {d3(md['brier_referencia'])} sem modelo; décimos até {pc(cal)} p.p.", 20, NAVY)
-linha(130, 2070, "AUC não é % de acerto (0,5 = acaso): separa pouco os grupos.", 20, NAVY)
-linha(130, 2094, "Desempenho modesto; não serve para decisão individual.", 20, NAVY)
 
 # ---- discussão e limitações
 limpar((1642, 2005, 2270, 2242))
@@ -195,23 +194,13 @@ caixa((1642, 2005, 2262, 2335),
       "Nexus é coorte selecionada (pareamento determinístico, enriquecida de cuidado especializado); diferenças entre regiões podem refletir cobertura do pareamento. "
       "Base desde 01/01/2022. Associação, não causa.", 22, NAVY, min_tam=16, entrelinha=1.22)
 
-# ---- figura: gradiente por número de internações prévias (espaço livre do cartão 1)
-linha(130, 1360, "Reinternação em 30 dias por nº de internações prévias (365 d)", 22, NAVY, "arialb")
-for i, (g, rot) in enumerate([("0", "Nenhuma"), ("1", "Uma"), ("2+", "Duas ou mais")]):
-    y = 1390 + i * 29
-    v = G[g]
-    linha(130, y, rot, 20, NAVY)
-    larg = 220 * v["taxa"] / G["2+"]["taxa"]
-    forma = pg.new_shape(); forma.draw_rect(pymupdf.Rect(280, y + 1, 280 + larg, y + 23))
-    forma.finish(fill=VERMELHO if g == "2+" else (20 / 255, 96 / 255, 230 / 255), color=None); forma.commit()
-    linha(288 + larg, y, f"{pc(v['taxa'])}%  (n = {br(v['n'])}" + (")" if g == "0" else f"; RR {dec(v['rr'])})"), 18, NAVY)
-linha(130, 1480, "IC 95%: " + " · ".join(f"{pc(G[g]['ic'][0])}–{pc(G[g]['ic'][1])}" for g in ["0", "1", "2+"]), 17, NAVY)
 
 # ---- referências e fonte dos dados (exigência dos Termos de Uso)
 limpar((1642, 2950, 2270, 3070))
 caixa((1642, 2955, 2262, 3125),
       "Precision Data. Guia Nexus Cardiometabólico, v. 2026.11. Oliveira JCB et al. Pharmacoepidemiol Drug Saf 2026;35(6):e70391. doi:10.1002/pds.70391. "
-      "¹Dharmarajan K et al. JAMA 2013;309(4):355-63. ²Albuquerque DC et al. Arq Bras Cardiol 2015;104(6):433-42. Fonarow GC et al. Arch Intern Med 2008;168(8):847-54. "
+      "¹Dharmarajan K et al. JAMA 2013;309(4):355-63. doi:10.1001/jama.2012.216476. ²Albuquerque DC et al. Arq Bras Cardiol 2015;104(6):433-42. doi:10.5935/abc.20150031. "
+      "³Fonarow GC et al. Arch Intern Med 2008;168(8):847-54. doi:10.1001/archinte.168.8.847. "
       "Dados: Nexus Cardiometabólico — Study a thon Dasa Brasil 2026, Precision Data, versão 2026.11, sob Termos de Uso de Dados v1.0.", 19, NAVY, min_tam=14, entrelinha=1.2)
 
 SAIDA.parent.mkdir(exist_ok=True)

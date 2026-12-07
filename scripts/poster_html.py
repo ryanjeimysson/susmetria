@@ -134,9 +134,6 @@ html = f"""<!DOCTYPE html>
     <div class="col">
       <section><h2><b>1</b>Contexto</h2>
         <p>Registros vinculados do SIA/SUS e do SIH/SUS permitem examinar o histórico assistencial anterior à internação por insuficiência cardíaca e os retornos após a alta. Este estudo investigou perfis associados à reinternação na coorte Nexus.</p>
-        <h3>Reinternação em 30 dias por número de internações prévias (365 dias)</h3>
-        {gradiente}
-        <p class="nota">Dose-resposta: reforça a leitura de marcador de gravidade, mas continua sendo associação. IC 95% de Wilson; RR contra quem não tinha internação prévia.</p>
       </section>
       <section><h2><b>2</b>Pergunta de pesquisa</h2>
         <p>Quais características demográficas, comorbidades registradas e padrões prévios de utilização estão associados à reinternação por qualquer causa em até 30 dias após a alta de adultos internados por insuficiência cardíaca na coorte Nexus?</p>
@@ -147,7 +144,7 @@ html = f"""<!DOCTYPE html>
           <li><b>Referência:</b> primeira internação por I50 (ou subcategoria) em 2023–2024; adultos com alta viva, datas válidas e 30 dias completos de observação.</li>
           <li><b>Histórico de 365 dias</b> (base desde 01/01/2022): diabetes, hipertensão e doença isquêmica registradas e número de internações anteriores.</li>
           <li><b>Desfecho:</b> nova internação por qualquer causa entre 2 e 30 dias após a alta (entrada até 1 dia depois da alta = mesma internação); atendimento_id distintos.</li>
-          <li><b>Análise:</b> proporções com IC 95% (Wilson), RR e regressão logística ajustada. Motivos: CID principal agrupado (proposta da mentoria inspirada no OPTIMIZE-HF; não validada).</li>
+          <li><b>Análise:</b> proporções com IC 95% (Wilson), RR e regressão logística ajustada. Motivos: CID principal agrupado (proposta da mentoria inspirada no OPTIMIZE-HF³; não validada).</li>
           <li><b>Modelos:</b> regressão logística, Random Forest e XGBoost; treino 2023, teste 2024 (pacientes distintos).</li>
           <li>Só dados agregados; células com menos de 10 pessoas suprimidas.</li>
         </ul>
@@ -174,6 +171,14 @@ html = f"""<!DOCTYPE html>
         <h3>Associações ajustadas (regressão logística, n = {br(S['final'])})</h3>
         <table><thead><tr><th>Fator</th><th>OR</th><th>IC 95%</th></tr></thead><tbody>{ajust}</tbody></table>
         <p class="nota">Medida absoluta: {pc(tp['com'])}% contra {pc(tp['sem'])}%, diferença de {pc(d['dif_pp'])} p.p. (RR bruto {dec(d['rr_bruto'])}; OR bruto {dec(d['or_bruto'])}).</p>
+      <div class="modelos"><h3>Modelos preditivos (treino 2023, teste 2024)</h3>
+        <div><span>Regressão logística (AUC, IC 95%)</span><b>{d3(RL['auc'])} ({d3(RL['auc_ic'][0])}–{d3(RL['auc_ic'][1])})</b></div>
+        <div><span>Random Forest · XGBoost</span><b>{d3(ML['Random Forest']['auc'])} · {d3(ML['XGBoost']['auc'])}</b></div>
+        <div><span>Só internação prévia</span><b>{d3(md['auc_so_internacao_previa'])}</b></div>
+        <div><span>Brier (sem modelo)</span><b>{d3(RL['brier'])} ({d3(md['brier_referencia'])})</b></div>
+        <p class="nota">Calibração por décimo: diferença máxima de {pc(cal)} p.p. AUC não é % de acerto (0,5 = acaso): separa pouco os grupos. Não serve para decisão individual.</p>
+      </div>
+
       </section>
       <section class="destaque"><h2><b>★</b>Síntese dos achados</h2>
         <ul class="limpa">
@@ -187,20 +192,17 @@ html = f"""<!DOCTYPE html>
 
     <div class="col">
       <section><h2><b>5</b>Retrato da afecção</h2>
-        <p><b>Insuficiência cardíaca</b> — CID-10 I50 e subcategorias. Comorbidades registradas: diabetes (E10–E14), hipertensão (I10–I15) e doença isquêmica (I20–I25).</p>
+        <p><b>Insuficiência cardíaca</b> — CID-10 I50 e subcategorias. Registro* (CID principal, SIA/SIH, 365 dias): diabetes (E10–E14), hipertensão (I10–I15) e doença isquêmica (I20–I25).</p>
+        <h3>Reinternação em 30 dias por número de internações prévias (365 dias)</h3>
+        {gradiente}
+        <p class="nota">Associação, não causa. Dose-resposta: reforça a leitura de marcador de gravidade, mas continua sendo associação. IC 95% de Wilson; RR contra quem não tinha internação prévia.</p>
+
         <h3>Por que voltaram (CID principal da reinternação)</h3>
         <ol class="motivos">{motivos(MV)}</ol>
         <h3>Internações nos 365 dias anteriores</h3>
         <ol class="motivos">{motivos(MP)}</ol>
         <p class="nota">Agrupamento proposto pela mentoria, inspirado nos precipitantes do OPTIMIZE-HF; não é classificação validada. Grupos com menos de 10 vão para Outros.</p>
         <p>Dashboard interativo (mesma coorte): <a href="{URL}">{URL.replace('https://', '')}</a></p>
-      </section>
-      <section class="modelos"><h2><b>ML</b>Modelos preditivos</h2>
-        <div><span>Regressão logística (AUC, IC 95%)</span><b>{d3(RL['auc'])} ({d3(RL['auc_ic'][0])}–{d3(RL['auc_ic'][1])})</b></div>
-        <div><span>Random Forest · XGBoost</span><b>{d3(ML['Random Forest']['auc'])} · {d3(ML['XGBoost']['auc'])}</b></div>
-        <div><span>Só internação prévia</span><b>{d3(md['auc_so_internacao_previa'])}</b></div>
-        <div><span>Brier (sem modelo)</span><b>{d3(RL['brier'])} ({d3(md['brier_referencia'])})</b></div>
-        <p class="nota">Calibração por décimo: diferença máxima de {pc(cal)} p.p. AUC não é % de acerto (0,5 = acaso): separa pouco os grupos. Não serve para decisão individual.</p>
       </section>
       <section><h2><b>6</b>Discussão e limitações</h2>
         <ul class="limpa">
@@ -212,7 +214,7 @@ html = f"""<!DOCTYPE html>
         </ul>
       </section>
       <section class="conclusao"><h2><b>7</b>Conclusão</h2>
-        <p>Na coorte analisada, {pc(d['taxa'])}% tiveram reinternação registrada em até 30 dias. Quem já vinha internando é o grupo de maior risco ({pc(G['2+']['taxa'])}% com duas ou mais internações prévias, contra {pc(G['0']['taxa'])}% sem nenhuma): marcador de gravidade, não causa. Os modelos discriminaram pouco (AUC {d3(RL['auc'])}).</p>
+        <p>Na coorte analisada, {pc(d['taxa'])}% tiveram reinternação registrada em até 30 dias. Quem já vinha internando é o grupo de maior risco ({pc(G['2+']['taxa'])}% com duas ou mais internações prévias, contra {pc(G['0']['taxa'])}% sem nenhuma), o que sugere um marcador de gravidade, não uma causa. Os modelos discriminaram pouco (AUC {d3(RL['auc'])}).</p>
         <p class="pergunta">Que dados (motivo das internações, gravidade clínica, seguimento ambulatorial) elevariam a discriminação de um modelo construído só com registros administrativos?</p>
       </section>
       <section><h2><b>8</b>Referências</h2>
@@ -221,7 +223,7 @@ html = f"""<!DOCTYPE html>
           <li>Oliveira JCB et al. Nexus: a deterministic linkage framework… Pharmacoepidemiol Drug Saf. 2026;35(6):e70391. doi:10.1002/pds.70391.</li>
           <li>¹ Dharmarajan K et al. JAMA. 2013;309(4):355-63. doi:10.1001/jama.2012.216476.</li>
           <li>² Albuquerque DC et al. Arq Bras Cardiol. 2015;104(6):433-42. doi:10.5935/abc.20150031.</li>
-          <li>Fonarow GC et al. Arch Intern Med. 2008;168(8):847-54. doi:10.1001/archinte.168.8.847.</li>
+          <li>³ Fonarow GC et al. Arch Intern Med. 2008;168(8):847-54. doi:10.1001/archinte.168.8.847.</li>
         </ol>
       </section>
     </div>

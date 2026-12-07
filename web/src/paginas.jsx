@@ -125,7 +125,7 @@ export function VisaoGeral({ dados, filtro, setFiltro }) {
       </div>
 
       <div className="grade">
-        <Cartao titulo="Comorbidades registradas" sub="% dos pacientes" nota="Só diagnóstico principal nos 365 dias anteriores: a presença real das doenças é bem maior.">
+        <Cartao titulo="Registro de comorbidades*" sub="% dos pacientes" nota="*CID principal em registro ambulatorial ou hospitalar (SIA/SIH) nos 365 dias anteriores: não é prevalência; a presença real das doenças é bem maior.">
           <Barras categorias={COMORBIDADES} series={[{ nome: "Pacientes", cor: AZUL, valores: COMORBIDADES.map((c) => div(n(s["c_" + c].sim), n(total))) }]} />
         </Cartao>
         <Cartao titulo="Reinternação por região" sub="% que voltou em 30 dias">
@@ -139,7 +139,7 @@ export function VisaoGeral({ dados, filtro, setFiltro }) {
 
       <div className="grade tres">
         <Cartao className="obs"><em>DADO REAL · SEM AJUSTE</em><h3>Quem já vinha internando é o grupo de maior risco</h3>
-          <p>{taxa(ant[0]) == null || taxa(ant[1]) == null ? "Grupo pequeno neste recorte." : `${porcento(taxa(ant[0]))} contra ${porcento(taxa(ant[1]))} entre quem não tinha internação anterior (diferença de ${(100 * (taxa(ant[0]) - taxa(ant[1]))).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.). Marcador de gravidade, não causa.`}</p></Cartao>
+          <p>{taxa(ant[0]) == null || taxa(ant[1]) == null ? "Grupo pequeno neste recorte." : `${porcento(taxa(ant[0]))} contra ${porcento(taxa(ant[1]))} entre quem não tinha internação anterior (diferença de ${(100 * (taxa(ant[0]) - taxa(ant[1]))).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.). Sugere um marcador de gravidade, não uma causa.`}</p></Cartao>
         <Cartao className="obs"><em>DADO REAL · SEM AJUSTE</em><h3>Reinternação parecida com e sem UTI</h3>
           <p>{taxa(s.f_uti.sim) == null || taxa(s.f_uti.nao) == null ? "Grupo pequeno neste recorte." : `Proporções próximas entre os grupos: ${porcento(taxa(s.f_uti.sim))} com UTI e ${porcento(taxa(s.f_uti.nao))} sem UTI tiveram reinternação em 30 dias.`}</p></Cartao>
         <Cartao className="obs"><em>COORTE · SEM AJUSTE</em><h3>Há diferença entre regiões</h3>
@@ -446,7 +446,7 @@ export function Metodologia() {
           <li>A Nexus usa pareamento determinístico (CEP, data de nascimento e sexo) só com pares únicos e é enriquecida de cuidado especializado; serve para trajetórias, não para inferência populacional (Oliveira et al., 2026). Diferenças entre regiões podem refletir cobertura do pareamento, não risco.</li>
           <li>A base começa em 01/01/2022, então quem internou em 2023 tem os 365 dias de histórico completos.</li>
           <li>A Nexus não tem o SIM (óbitos) vinculado: quem morre após a alta conta como "sem reinternação", então a taxa de 14,4% está subestimada.</li>
-          <li>Internação prévia indica gravidade e cronicidade: "quem já vinha internando é o grupo de maior risco", não "internar antes causa reinternação".</li>
+          <li>Internação prévia sugere gravidade e cronicidade: "quem já vinha internando é o grupo de maior risco", não "internar antes causa reinternação".</li>
         </ul>
       </Cartao>
       <Cartao titulo="Fonte">
