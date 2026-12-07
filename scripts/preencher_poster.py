@@ -95,29 +95,26 @@ trocar("Mensagem principal — preencher após a análise", "Mensagem principal"
 r = achar("[Inserir o achado principal")
 limpar((r.x0, r.y0, 2050, r.y1))
 caixa((310, 799, 2040, 905),
-      f"{pc(d['taxa'])}% de {br(S['final'])} adultos com alta após internação por IC tiveram reinternação registrada em até 30 dias. "
-      f"Quem havia internado no ano anterior reinternou mais ({pc(tp['com'])}% contra {pc(tp['sem'])}%; OR ajustado {dec(a['or'])}; IC 95% {dec(a['ic_inf'])}–{dec(a['ic_sup'])}): "
-      f"um grupo de maior risco, provavelmente com doença mais avançada, e não um fator a corrigir.",
+      f"{pc(d['taxa'])}% de {br(S['final'])} adultos com alta após internação por IC tiveram reinternação registrada em 30 dias. "
+      f"Quem internou no ano anterior reinternou mais ({pc(tp['com'])}% vs {pc(tp['sem'])}%; OR ajustado {dec(a['or'])}; IC 95% {dec(a['ic_inf'])}–{dec(a['ic_sup'])}): "
+      f"um grupo de maior risco, provavelmente com doença mais avançada.",
       38, NAVY, "arialb")
 
 # ---- contexto
-trocar("investigará", "investigou", 28, NAVY)
+r = achar("Registros vinculados do SIA"); limpar((r.x0, r.y0, 750, r.y0 + 215))
+caixa((r.x0, r.y0, 745, r.y0 + 215), "Registros vinculados do SIA/SUS e do SIH/SUS mostram o histórico antes da internação por IC e os retornos após a alta. Este estudo investigou perfis associados à reinternação.", 28, NAVY)
 
-# ---- métodos
-limpar((130, 2694, 745, 2833), (130, 2849, 745, 2988))
-caixa((130, 2694, 745, 2838),
-      "Desfecho: nova internação por qualquer causa entre 2 e 30 dias após a alta (entrada até 1 dia depois da alta = mesma internação). Contados atendimento_id distintos.",
-      28, NAVY)
-caixa((130, 2849, 745, 2992),
-      "Análise: proporções com IC 95% (Wilson), RR e regressão logística ajustada. Motivos: CID principal agrupado (proposta da mentoria inspirada no OPTIMIZE-HF³; não validada). Modelos: RL, Random Forest e XGBoost, treino 2023, teste 2024.",
-      28, NAVY)
-
-r = achar("Histórico de 365 dias"); limpar((r.x0, r.y0, 745, 2680))
-caixa((130, 2576, 745, 2684), "Histórico de 365 dias (base desde 01/01/2022): diabetes, hipertensão e doença isquêmica registradas e número de internações anteriores.", 28, NAVY, min_tam=22)
+# ---- métodos (bloco único, enxuto)
+limpar((125, 2335, 750, 3075))
+caixa((130, 2340, 745, 3080),
+      "Coorte retrospectiva (SIA/SIH vinculados por patient_id). Inclusão: primeira internação por I50 em 2023–2024, adultos, alta viva e 30 dias de observação. "
+      "Histórico: 365 dias antes (base desde 01/01/2022). Desfecho: nova internação por qualquer causa 2–30 dias após a alta (≤1 dia = mesma internação). "
+      "Análise: proporções com IC 95% (Wilson), RR, regressão logística ajustada e motivos por CID agrupado (proposta da mentoria, OPTIMIZE-HF³, não validada). "
+      "Modelos: RL, Random Forest e XGBoost (treino 2023, teste 2024). Só dados agregados; células <10 suprimidas.", 28, NAVY, min_tam=20, entrelinha=1.3)
 
 # ---- resultados
 limpar((886, 1128, 1500, 1200))
-caixa((886, 1130, 1500, 1205), "Primeira internação por I50 em 2023–2024, adultos com alta viva.", 28, NAVY)
+caixa((886, 1130, 1500, 1205), "Adultos com alta viva, 2023–2024.", 28, NAVY)
 for ph, v in [("[n]", br(S["final"])), ("[%]", pc(d["taxa"]) + "%"), ("[anos]", f"{d['idade_mediana']:.0f}")]:
     r = achar(ph, 1290)
     limpar(r)
@@ -146,20 +143,17 @@ limpar(*[achar(t) for t in ["Se a regressão for executada, preencher:", "Fator:
                               "IC 95%: [limite inferior–superior]", "Ajuste por: [variáveis incluídas]"]])
 trocar("3  Associações ajustadas", "3  Associações ajustadas e modelos", 28, NAVY, "arialb")
 caixa((904, 2492, 1500, 2580),
-      f"Regressão logística (n = {br(S['final'])}): internação prévia (≥1 em 365 d), OR ajustado {dec(a['or'])} (IC 95% {dec(a['ic_inf'])}–{dec(a['ic_sup'])}); "
-      "ajuste por idade, sexo, diabetes, HAS, DIC, região e ano.", 23, NAVY, min_tam=18)
+      f"Internação prévia (≥1): OR ajustado {dec(a['or'])} (IC 95% {dec(a['ic_inf'])}–{dec(a['ic_sup'])}), por idade, sexo, DM, HAS, DIC, região e ano.", 23, NAVY, min_tam=18)
 linha(904, 2600, "Modelos preditivos (treino 2023, teste 2024)", 22, NAVY, "arialb")
 linha(904, 2630, f"Regressão logística: AUC {d3(ML['Regressão logística']['auc'])} (IC 95% {d3(ML['Regressão logística']['auc_ic'][0])}–{d3(ML['Regressão logística']['auc_ic'][1])})", 19, NAVY)
 linha(904, 2654, f"RF {d3(ML['Random Forest']['auc'])} · XGBoost {d3(ML['XGBoost']['auc'])} · só internação prévia {d3(md['auc_so_internacao_previa'])}", 19, NAVY)
-linha(904, 2678, f"Calibração: Brier {d3(ML['Regressão logística']['brier'])} vs {d3(md['brier_referencia'])} sem modelo; décimos até {pc(cal)} p.p.", 19, NAVY)
-linha(904, 2702, "AUC não é % de acerto (0,5 = acaso): separa pouco os grupos;", 19, NAVY)
-linha(904, 2726, "desempenho modesto, não serve para decisão individual.", 19, NAVY)
+linha(904, 2678, f"Calibração: Brier {d3(ML['Regressão logística']['brier'])} (sem modelo {d3(md['brier_referencia'])}).", 19, NAVY)
+linha(904, 2702, "AUC 0,5 = acaso: modesta; não serve para decisão individual.", 19, NAVY)
 
 limpar((904, 2880, 1500, 2960))
 caixa((904, 2880, 1500, 3030),
-      f"1) {pc(d['taxa'])}% tiveram reinternação registrada em 30 dias ({br(S['reinternados'])} de {br(S['final'])}); {pc(MV['Insuficiência cardíaca (I50)']['pct'])}% voltaram por I50. "
-      f"2) Internação prévia: {pc(tp['com'])}% vs {pc(tp['sem'])}%, diferença de {pc(d['dif_pp'])} p.p. (RR bruto {dec(d['rr_bruto'])}; OR ajustado {dec(a['or'])}). "
-      f"3) Gradiente 0/1/2+: RR {dec(G['1']['rr'])} e {dec(G['2+']['rr'])}. 4) Modelos com AUC {d3(ML['Regressão logística']['auc'])} no teste de 2024: desempenho modesto.", 26, NAVY, min_tam=16)
+      f"Diferença absoluta de {pc(d['dif_pp'])} p.p. (RR bruto {dec(d['rr_bruto'])}); gradiente 0/1/2+ com RR {dec(G['1']['rr'])} e {dec(G['2+']['rr'])}; "
+      f"{pc(MV['Insuficiência cardíaca (I50)']['pct'])}% das reinternações foram por I50; AUC {d3(ML['Regressão logística']['auc'])} (modesta).", 26, NAVY, min_tam=16)
 
 # ---- retrato da afecção
 trocar("Comorbidades investigadas", "Registro* (CID principal, SIA/SIH, 365 d)", 26, NAVY)
@@ -181,18 +175,17 @@ caixa((1642, 1700, 2262, 1782), f"Associação, não causa (IC 95% de Wilson; RR
 # ---- conclusão
 limpar((1642, 2552, 2270, 2700))
 caixa((1642, 2552, 2270, 2740),
-      f"Na coorte analisada, {pc(d['taxa'])}% tiveram reinternação registrada em até 30 dias. Quem já vinha internando é o grupo de maior risco "
-      f"({pc(G['2+']['taxa'])}% com duas ou mais internações prévias, contra {pc(G['0']['taxa'])}% sem nenhuma), o que sugere um marcador de gravidade, não uma causa. Os modelos discriminaram pouco (AUC {d3(ML['Regressão logística']['auc'])}). "
-      f"Que dados (motivo das internações, gravidade clínica, seguimento ambulatorial) elevariam a discriminação de um modelo só com registros administrativos?", 28, BRANCO, min_tam=18)
+      f"{pc(d['taxa'])}% tiveram reinternação registrada em 30 dias. Quem já vinha internando é o grupo de maior risco "
+      f"({pc(G['2+']['taxa'])}% com 2+ internações prévias vs {pc(G['0']['taxa'])}%), o que sugere um marcador de gravidade, não uma causa. "
+      f"Os modelos discriminaram pouco (AUC {d3(ML['Regressão logística']['auc'])}). Que dados (motivo das internações, gravidade clínica, seguimento ambulatorial) elevariam essa discriminação?", 28, BRANCO, min_tam=18)
 
 # ---- discussão e limitações
 limpar((1642, 2005, 2270, 2242))
 caixa((1642, 2005, 2262, 2335),
-      f"Desfecho por qualquer causa: no Medicare, só 35,2% das reinternações após IC foram pela própria IC¹; aqui, {pc(MV['Insuficiência cardíaca (I50)']['pct'])}% (CID principal registrado). "
-      "Comorbidades = CID principal em 365 d, sem diagnóstico secundário nem atenção básica: não é prevalência (no BREATHE, 70,8% tinham HAS e 34% DM²). "
-      f"Sem SIM: óbito após a alta conta como sem reinternação, então os {pc(d['taxa'])}% tendem a estar subestimados. "
-      "Nexus é coorte selecionada (pareamento determinístico, enriquecida de cuidado especializado); diferenças entre regiões podem refletir cobertura do pareamento. "
-      "Base desde 01/01/2022. Associação, não causa.", 22, NAVY, min_tam=16, entrelinha=1.22)
+      f"Desfecho por qualquer causa: no Medicare, 35,2% das reinternações após IC foram por IC¹; aqui, {pc(MV['Insuficiência cardíaca (I50)']['pct'])}%. "
+      "Comorbidades vêm só do CID principal (sem secundário nem atenção básica) e não medem prevalência (BREATHE: HAS 70,8%, DM 34%²). "
+      f"Sem SIM, óbito após a alta conta como sem reinternação: {pc(d['taxa'])}% tende a estar subestimado. "
+      "A Nexus é coorte selecionada; diferenças regionais podem refletir o pareamento.", 24, NAVY, min_tam=16, entrelinha=1.25)
 
 
 # ---- referências e fonte dos dados (exigência dos Termos de Uso)
