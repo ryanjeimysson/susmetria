@@ -37,7 +37,7 @@ lin["episodio"] = (ant.isna() | (lin["entrada"] > ant + pd.Timedelta(days=1))).c
 ep = lin.groupby("episodio").agg(
     patient_id=("patient_id", "first"), entrada=("entrada", "min"), saida=("saida", "max"), ic=("ic", "max"),
     obito=("obito", "max"), idade=("nu_idade", "first"), sexo=("nm_sexo", "first"),
-    munpac=("munpac", "first"), uti=("qt_diarias_uti", "sum"))
+    munpac=("munpac", "first"), uti=("qt_diarias_uti", "sum"), cid=("cidpri", "first"))
 
 # referência: primeira internação por I50 entre 01/2023 e 12/2024
 janela = ep[ep["ic"] & ep["entrada"].between("2023-01-01", "2024-12-31")]
@@ -55,6 +55,10 @@ c = idx[adulto & vivo & seguimento].copy()
 par = c[["patient_id", "saida"]].merge(ep[["patient_id", "entrada"]], on="patient_id")
 par["dias"] = (par["entrada"] - par["saida"]).dt.days
 volta = par[par["dias"] >= 2].groupby("patient_id")["dias"].min()
+# motivo da reinternação: CID principal do primeiro retorno (2–30 dias)
+par2 = c[["patient_id", "saida"]].merge(ep[["patient_id", "entrada", "cid"]], on="patient_id")
+par2["dias"] = (par2["entrada"] - par2["saida"]).dt.days
+motivo_volta = par2[par2["dias"].between(2, 30)].sort_values("entrada").drop_duplicates("patient_id")["cid"]
 c["reint"] = c["patient_id"].map(volta) <= 30
 
 # histórico de 365 dias
@@ -62,6 +66,8 @@ previas = c[["patient_id", "entrada"]].merge(ep[["patient_id", "entrada", "saida
                                             suffixes=("", "_prev"))
 previas = previas[(previas["saida"] < previas["entrada"]) & (previas["entrada_prev"] >= previas["entrada"] - pd.Timedelta(days=365))]
 c["previas"] = c["patient_id"].map(previas.groupby("patient_id").size()).fillna(0).astype(int)
+motivo_prev = previas.merge(ep[["patient_id", "entrada", "cid"]], left_on=["patient_id", "entrada_prev"],
+                            right_on=["patient_id", "entrada"], how="left")["cid"]
 hist = eventos.to_table(columns=["patient_id", "dt_atend", "grupo_cardiometabolico"],
                         filter=ds.field("patient_id").isin(ic) & ds.field("grupo_cardiometabolico").isin(
                             ["E10-E14", "I10-I15", "I20-I25"])).to_pandas()
@@ -84,10 +90,35 @@ def wilson(k, n, z=1.96):
     return centro - m, centro + m
 
 
+def grupo_cid(cid):
+    """Agrupamento sugerido (OPTIMIZE-HF) para motivos de internação."""
+    c3 = str(cid)[:3]
+    if c3 == "I50": return "Insuficiência cardíaca (I50)"
+    if "I20" <= c3 <= "I25": return "Isquemia (I20–I25)"
+    if "I47" <= c3 <= "I49": return "Arritmia (I47–I49)"
+    if "J12" <= c3 <= "J18" or "J20" <= c3 <= "J22" or c3 == "J44": return "Respiratório/pneumonia (J12–J18, J20–J22, J44)"
+    if str(cid)[:4] == "N390" or c3 == "N10" or c3 in ("A40", "A41"): return "Infecção urinária/sepse (N39.0, N10, A40–A41)"
+    if "N17" <= c3 <= "N19": return "Renal (N17–N19)"
+    if "I10" <= c3 <= "I15": return "Hipertensão (I10–I15)"
+    return "Outros"
+
+
+def motivos(serie):
+    cont = serie.map(grupo_cid).value_counts()
+    tot = int(cont.sum())
+    # menos de 10 vai para "Outros" (supressão)
+    peq = cont[(cont < 10) & (cont.index != "Outros")]
+    cont = cont.drop(peq.index)
+    cont["Outros"] = cont.get("Outros", 0) + peq.sum()
+    return {"total": tot, "grupos": {k: {"n": int(v), "pct": float(v / tot)} for k, v in cont.items()}}
+
+
 def coluna(d):
     return {"n": len(d), "idade_mediana": float(d["idade"].median()), "fem": float(d["fem"].mean()),
             "dm": float(d["dm"].mean()), "has": float(d["has"].mean()), "dic": float(d["dic"].mean()),
-            "previas1": float((d["previas"] >= 1).mean()), "previas_media": float(d["previas"].mean())}
+            "previas1": float((d["previas"] >= 1).mean()), "previas_media": float(d["previas"].mean()),
+            "ic": {v: [float(x) for x in wilson(int(d[v].sum()), len(d))] for v in ["fem", "dm", "has", "dic"]}
+                  | {"previas1": [float(x) for x in wilson(int((d["previas"] >= 1).sum()), len(d))]}}
 
 
 # regressão logística ajustada (mínimos quadrados reponderados, só numpy)
@@ -114,10 +145,18 @@ ajust = {k: {"or": float(np.exp(b)), "ic_inf": float(np.exp(b - 1.96 * s)), "ic_
 k, n = int(c["reint"].sum()), len(c)
 saida = {
     "selecao": {"n_com_i50": n0, "excluidos": excl, "excluidos_total": sum(excl.values()), "final": n, "reinternados": k},
-    "taxa": k / n, "taxa_ic": wilson(k, n), "idade_mediana": float(c["idade"].median()),
+    "taxa": k / n, "taxa_ic": wilson(k, n), "or_bruto": float((lambda a, b: (a / (1 - a)) / (b / (1 - b)))(c.loc[c["previas"] >= 1, "reint"].mean(), c.loc[c["previas"] == 0, "reint"].mean())), "idade_mediana": float(c["idade"].median()),
     "sem_retorno": coluna(c[~c["reint"]]), "com_retorno": coluna(c[c["reint"]]),
     "taxa_previa": {"com": float(c.loc[c["previas"] >= 1, "reint"].mean()), "sem": float(c.loc[c["previas"] == 0, "reint"].mean()),
                      "n_com": int((c["previas"] >= 1).sum())},
+    "rr_bruto": float(c.loc[c["previas"] >= 1, "reint"].mean() / c.loc[c["previas"] == 0, "reint"].mean()),
+    "dif_pp": float(c.loc[c["previas"] >= 1, "reint"].mean() - c.loc[c["previas"] == 0, "reint"].mean()),
+    "gradiente": {g: {"n": int(m.sum()), "reint": int(c.loc[m, "reint"].sum()), "taxa": float(c.loc[m, "reint"].mean()),
+                      "ic": wilson(int(c.loc[m, "reint"].sum()), int(m.sum()))}
+                  for g, m in [("0", c["previas"] == 0), ("1", c["previas"] == 1), ("2+", c["previas"] >= 2)]},
+    "motivo_reinternacao": motivos(motivo_volta),
+    "motivo_internacao_previa": motivos(motivo_prev),
+    "primeiro_evento_base": str(lin["entrada"].min().date()),
     "regiao_nao_informada": int((c["regiao"] == "Não informada").sum()), "ajustado": ajust,
 }
 SAIDA.write_text(json.dumps(saida, ensure_ascii=False, indent=1))

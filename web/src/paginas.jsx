@@ -138,8 +138,8 @@ export function VisaoGeral({ dados, filtro, setFiltro }) {
       <p className="nota">Dois denominadores: a coorte tem {numero(dados.resumo.pacientes)} pacientes (todos com a 1ª internação por I50). Destes, {numero(dados.resumo.elegiveis)} tiveram alta com vida e 30 dias de acompanhamento; é sobre eles que se mede a reinternação ({numero(dados.resumo.reinternados)} no total). Reinternação = nova internação de 2 a 30 dias após a alta; entradas com até 1 dia de intervalo contam como o mesmo episódio.</p>
 
       <div className="grade tres">
-        <Cartao className="obs"><em>DADO REAL · SEM AJUSTE</em><h3>Quem já tinha internado volta mais</h3>
-          <p>{taxa(ant[0]) == null || taxa(ant[1]) == null ? "Grupo pequeno neste recorte." : `${porcento(taxa(ant[0]))} contra ${porcento(taxa(ant[1]))} entre quem não tinha internação anterior.`}</p></Cartao>
+        <Cartao className="obs"><em>DADO REAL · SEM AJUSTE</em><h3>Quem já vinha internando é o grupo de maior risco</h3>
+          <p>{taxa(ant[0]) == null || taxa(ant[1]) == null ? "Grupo pequeno neste recorte." : `${porcento(taxa(ant[0]))} contra ${porcento(taxa(ant[1]))} entre quem não tinha internação anterior (diferença de ${(100 * (taxa(ant[0]) - taxa(ant[1]))).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.). Marcador de gravidade, não causa.`}</p></Cartao>
         <Cartao className="obs"><em>DADO REAL · SEM AJUSTE</em><h3>Reinternação parecida com e sem UTI</h3>
           <p>{taxa(s.f_uti.sim) == null || taxa(s.f_uti.nao) == null ? "Grupo pequeno neste recorte." : `Proporções próximas entre os grupos: ${porcento(taxa(s.f_uti.sim))} com UTI e ${porcento(taxa(s.f_uti.nao))} sem UTI tiveram reinternação em 30 dias.`}</p></Cartao>
         <Cartao className="obs"><em>COORTE · SEM AJUSTE</em><h3>Há diferença entre regiões</h3>
@@ -280,6 +280,23 @@ export function Trajetorias({ dados, filtro, setFiltro }) {
           {[["antes", "Antes"], ["hosp", "Hospitalização"], ["depois", "Após a alta"], ["atencao", "Ponto de atenção"]].map(([c, r]) => <span key={c} className={c}><i />{r}</span>)}
         </div>
       </section>
+
+      {dados.poster && (<>
+        <h2>Motivo das internações</h2>
+        <div className="grade">
+          {[["motivo_reinternacao", "Por que voltaram (reinternação em 30 dias)"], ["motivo_internacao_previa", "Internações nos 365 dias anteriores"]].map(([k, t]) => {
+            const m = dados.poster[k];
+            const gs = Object.entries(m.grupos).sort((a, b) => (a[0] === "Outros") - (b[0] === "Outros") || b[1].n - a[1].n);
+            return (
+              <Cartao key={k} titulo={t} sub={`CID principal agrupado (OPTIMIZE-HF) · ${numero(m.total)} internações`} nota="Coorte toda, sem filtro. Grupos com menos de 10 vão para Outros.">
+                <Barras categorias={gs.map(([g]) => g)} dica={(i) => `${numero(gs[i][1].n)} internações`}
+                        series={[{ nome: "% das internações", cor: AZUL, valores: gs.map(([, v]) => v.pct) }]} />
+              </Cartao>
+            );
+          })}
+        </div>
+        <p className="info"><i className="fa-solid fa-circle-info" />O desfecho é reinternação por qualquer causa. O CID principal indica o motivo registrado, não garante a causa real.</p>
+      </>)}
 
       <h2>Continuidade do tratamento</h2>
       <Filtros filtro={filtro} setFiltro={setFiltro} />
@@ -422,6 +439,11 @@ export function Metodologia() {
         <ul>
           <li>Comparações brutas: mostram associação, não causa, e não servem para decidir sobre um paciente.</li>
           <li>A coorte exige registros repetidos e não representa todos os usuários do SUS. Atenção básica não está incluída.</li>
+          <li>Desfecho por qualquer causa: não dá para saber com certeza por que o paciente reinternou (o CID principal é só o motivo registrado).</li>
+          <li>Comorbidades registradas, não prevalência real: vêm só do CID principal de registros ambulatoriais e hospitalares nos 365 dias anteriores; o diagnóstico secundário vem vazio. Diabetes (~5%) e hipertensão (~4,5%) mostram sub-registro.</li>
+          <li>A base começa em 01/01/2022, então quem internou em 2023 tem os 365 dias de histórico completos.</li>
+          <li>A Nexus não tem o SIM (óbitos) vinculado: quem morre após a alta conta como "sem reinternação", então a taxa de 14,4% está subestimada.</li>
+          <li>Internação prévia indica gravidade e cronicidade: "quem já vinha internando é o grupo de maior risco", não "internar antes causa reinternação".</li>
         </ul>
       </Cartao>
       <Cartao titulo="Fonte">
