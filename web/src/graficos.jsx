@@ -203,7 +203,7 @@ export function Mapa({ mapa, linhas, media }) {
           const l = porUf[uf];
           const dica = l?.taxa == null
             ? `${uf}\nOculto: poucos casos`
-            : `${uf}\n${porcento(l.taxa)} voltaram em 30 dias\n${numero(l.reint)} de ${numero(l.n)} pessoas\n${l.taxa > media ? "Acima" : "Abaixo"} da média (${porcento(media)})`;
+            : `${uf}\n${porcento(l.taxa)} voltaram em 30 dias\n${numero(l.reint)} de ${numero(l.n)} pessoas\nIC 95%: ${porcento(l.ic_inf)} a ${porcento(l.ic_sup)}\n${l.taxa > media ? "Acima" : "Abaixo"} da média (${porcento(media)})`;
           return <path key={uf} d={e.d} style={{ fill: cor(l?.taxa) }} data-dica={dica} className="uf" />;
         })}
         {Object.entries(mapa.estados).map(([uf, e]) => (

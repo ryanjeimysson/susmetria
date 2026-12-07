@@ -327,7 +327,9 @@ export function Oportunidades({ dados }) {
       <Titulo titulo="Mapa de Oportunidades" sub="Visualize diferenças regionais e identifique padrões que merecem investigação." />
       <div className="grade">
         <Cartao titulo="Reinternação por estado" sub="Estado de residência · passe o mouse"><Mapa mapa={mapa} linhas={dim("Estado")} media={media} /></Cartao>
-        <Cartao titulo="Ranking por estado" nota="Estados com poucos casos foram ocultados.">{barras(dim("Estado"))}</Cartao>
+        <Cartao titulo="Ranking por estado" nota="Estados com menos de 10 casos foram ocultados. IC 95% de Wilson.">{barras(dim("Estado"))}
+          <table className="tabela-uf"><thead><tr><th>UF</th><th>Pacientes</th><th>Reinternações</th><th>Taxa</th><th>IC 95%</th></tr></thead>
+            <tbody>{dim("Estado").map((l) => <tr key={l.grupo}><td>{l.grupo}</td><td>{numero(l.n)}</td><td>{numero(l.reint)}</td><td>{porcento(l.taxa)}</td><td>{porcento(l.ic_inf)} a {porcento(l.ic_sup)}</td></tr>)}</tbody></table></Cartao>
         <Cartao titulo="Reinternação por região">{barras(dim("Região"))}</Cartao>
         <Cartao titulo="Registro de remédios por região" nota="Registro no SUS (APAC), não uso real.">
           <Colunas categorias={REGIOES} formato={porcento}
@@ -354,7 +356,7 @@ export function Preditiva({ dados }) {
       <div className="kpis">
         <Kpi rotulo="Pacientes usados para ensinar o modelo (2023)" icone="fa-dumbbell" valor={m.n_treino} legenda={`${numero(m.reint_treino)} reinternações`} />
         <Kpi rotulo="Pacientes usados para conferir o modelo (2024)" icone="fa-vial" cor={TEAL} valor={m.n_teste} legenda={`${numero(m.reint_teste)} reinternações · pessoas diferentes das de 2023`} />
-        <Kpi rotulo="Nota do melhor modelo" icone="fa-chart-line" cor={LARANJA} valor={Math.max(...nomes.map((n) => m.modelos[n].auc))} formato={d3} legenda="AUC: 0,5 = chute · 1,0 = acerto perfeito" />
+        <Kpi rotulo="Discriminação do modelo (AUC)" icone="fa-chart-line" cor={LARANJA} valor={Math.max(...nomes.map((n) => m.modelos[n].auc))} formato={d3} legenda="AUC: 0,5 = acaso · 1,0 = discriminação perfeita" />
         <Kpi rotulo="Só internação prévia" icone="fa-clock-rotate-left" valor={m.auc_so_internacao_previa} formato={d3} legenda="AUC de uma regra simples" />
       </div>
 
@@ -380,7 +382,7 @@ export function Preditiva({ dados }) {
         <Cartao titulo="Curva ROC" sub="Quanto mais acima da diagonal, melhor">
           <Roc modelos={nomes.map((n, i) => ({ nome: n, cor: cores[i], auc: m.modelos[n].auc, pontos: m.modelos[n].roc }))} />
         </Cartao>
-        <Cartao titulo="Calibração (regressão logística)" sub="Risco previsto x observado, por décimo de risco" nota="Cada décimo tem cerca de 920 pacientes. Barras próximas = probabilidades confiáveis.">
+        <Cartao titulo="Calibração (regressão logística)" sub="Risco previsto x observado, por décimo de risco" nota="Cada décimo tem cerca de 920 pacientes. Barras próximas indicam melhor calibração nesta amostra.">
           <Colunas categorias={decis} formato={porcento}
                    series={[{ nome: "Previsto", cor: CLARO, valores: ref.calibracao.map((c) => c.previsto) }, { nome: "Observado", cor: AZUL, valores: ref.calibracao.map((c) => c.observado) }]} />
         </Cartao>

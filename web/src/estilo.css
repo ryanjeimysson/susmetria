@@ -176,3 +176,8 @@ header .fonte-topo + em { margin-left: 0; }
 .roc .acaso { stroke: var(--muted); stroke-dasharray: 4 4; }
 .roc path { fill: none; stroke-width: 2.5; stroke-linejoin: round; pointer-events: stroke; }
 .legenda .acaso-leg { display: none; }
+
+.tabela-uf { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+.tabela-uf th, .tabela-uf td { padding: 6px 8px; text-align: right; border-bottom: 1px solid #E3E8EE; }
+.tabela-uf th:first-child, .tabela-uf td:first-child { text-align: left; font-weight: 600; }
+.tabela-uf th { color: #5B6B7A; font-weight: 500; }
