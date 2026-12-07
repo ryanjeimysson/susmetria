@@ -88,7 +88,9 @@ tam = 72
 while MEDIDA["arialb"].text_length(t2, tam) > 2290 - r.x0: tam -= 1
 linha(r.x0, r.y0 + (72 - tam) * 0.9, t2, tam, BRANCO, "arialb")
 trocar("[Nomes dos integrantes]", "Ryan e Isabelly", 34, BRANCO)
-trocar("· Versão para preenchimento", "· Dados: Nexus Cardiometabólico, versão 2026.11", 26, AZUL)
+r1 = achar("[Instituições confirmadas]"); r2 = achar("· Versão para preenchimento")
+limpar(r1, r2)
+linha(r1.x0, r1.y0, "FIAP · Dados: Nexus Cardiometabólico, versão 2026.11", 26, AZUL)
 trocar("Mensagem principal — preencher após a análise", "Mensagem principal", 30, VERMELHO, "arialb")
 r = achar("[Inserir o achado principal")
 limpar((r.x0, r.y0, 2050, r.y1))
