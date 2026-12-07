@@ -1,10 +1,11 @@
-import { AZUL, TEAL, CLARO, LARANJA, numero, porcento, Contar, Cartao, Kpi, Colunas, Barras, Linhas, Rosca, Mapa } from "./graficos";
+import { useEffect, useRef, useState } from "react";
+import { AZUL, TEAL, CLARO, LARANJA, numero, porcento, Contar, Cartao, Kpi, Colunas, Barras, Linhas, Rosca, Mapa, Roc } from "./graficos";
 
 const FAIXAS = ["18-39", "40-49", "50-59", "60-69", "70-79", "80+"];
 const REGIOES = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"];
 const COMORBIDADES = ["Hipertensão", "Diabetes", "Doença isquêmica", "Cerebrovascular", "Obesidade"];
 const FILTROS = [
-  ["ano", "Ano da internação", ["2022", "2023", "2024", "2025"].map((v) => [v, v])],
+  ["ano", "Ano da internação", ["2023", "2024"].map((v) => [v, v])],
   ["faixa", "Faixa etária", FAIXAS.map((v) => [v, v + " anos"])],
   ["sexo", "Sexo", [["FEMININO", "Feminino"], ["MASCULINO", "Masculino"]]],
   ["regiao", "Região de residência", REGIOES.map((v) => [v, v])],
@@ -22,19 +23,59 @@ function Titulo({ titulo, sub }) {
   return <div className="titulo"><h1>{titulo}</h1><p>{sub}</p></div>;
 }
 
+/* Menu de escolha próprio (no lugar do menu nativo do sistema). */
+function Escolha({ nome, valor, opcoes, aoEscolher }) {
+  const [aberto, setAberto] = useState(false);
+  const raiz = useRef(null);
+  const todas = [["", "Todos"], ...opcoes];
+  const atual = todas.find(([v]) => v === valor) ?? todas[0];
+  useEffect(() => {
+    if (!aberto) return;
+    const fora = (e) => !raiz.current?.contains(e.target) && setAberto(false);
+    document.addEventListener("pointerdown", fora);
+    return () => document.removeEventListener("pointerdown", fora);
+  }, [aberto]);
+  const tecla = (e) => {
+    const itens = [...raiz.current.querySelectorAll("[role=option]")];
+    const i = itens.indexOf(document.activeElement);
+    if (e.key === "Escape") { setAberto(false); raiz.current.querySelector("button").focus(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!aberto) return setAberto(true);
+      itens[(i + (e.key === "ArrowDown" ? 1 : -1) + itens.length) % itens.length]?.focus();
+    }
+  };
+  return (
+    <div className="escolha" ref={raiz} onKeyDown={tecla}>
+      <span>{nome}</span>
+      <button type="button" aria-haspopup="listbox" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
+        {atual[1]}<i className="fa-solid fa-chevron-down" />
+      </button>
+      {aberto && (
+        <ul role="listbox" aria-label={nome}>
+          {todas.map(([v, r]) => (
+            <li key={v} role="option" tabIndex={-1} aria-selected={v === valor} autoFocus={v === valor}
+                ref={(el) => v === valor && el?.focus()}
+                onClick={() => { aoEscolher(v); setAberto(false); }}
+                onKeyDown={(e) => e.key === "Enter" && (aoEscolher(v), setAberto(false))}>
+              {r}{v === valor && <i className="fa-solid fa-check" />}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function Filtros({ filtro, setFiltro }) {
   const [campo, valor] = filtro.split(":");
   return (
     <div className="cartao filtros">
       {FILTROS.map(([id, nome, opcoes]) => (
-        <label key={id}>{nome}
-          <select value={campo === id ? valor : ""} onChange={(e) => setFiltro(e.target.value ? `${id}:${e.target.value}` : "todos")}>
-            <option value="">Todos</option>
-            {opcoes.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
-          </select>
-        </label>
+        <Escolha key={id} nome={nome} valor={campo === id ? valor : ""} opcoes={opcoes}
+                 aoEscolher={(v) => setFiltro(v ? `${id}:${v}` : "todos")} />
       ))}
-      <button onClick={() => setFiltro("todos")} disabled={filtro === "todos"}>Limpar filtros</button>
+      <button className="limpar" onClick={() => setFiltro("todos")} disabled={filtro === "todos"}>Limpar filtros</button>
       <small>Um filtro por vez, para não expor grupos pequenos.</small>
     </div>
   );
@@ -67,7 +108,7 @@ export function VisaoGeral({ dados, filtro, setFiltro }) {
         <Kpi rotulo="Idade média" icone="fa-calendar" cor={TEAL} valor={s.idade_media} formato={(v) => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} legenda="anos" />
       </div>
 
-      <Cartao titulo="Evolução mensal" sub="Primeira internação de cada pessoa, pelo mês de entrada" nota="O começo de 2022 é alto porque junta quem já tinha a doença antes da base. Meses finais têm acompanhamento incompleto. Com filtro, meses com menos de 10 voltas não aparecem na linha de voltas.">
+      <Cartao titulo="Evolução mensal" sub="Primeira internação de cada pessoa, pelo mês de entrada" nota="Só entram as primeiras internações por I50 de 2023 e 2024, todas com 30 dias de acompanhamento. Com filtro, meses com menos de 10 voltas não aparecem na linha de voltas.">
         <Linhas categorias={mensal} rotulo={mesCurto}
                 series={[{ nome: "Primeiras internações", cor: AZUL, valores: mensal.map((m) => fonte.mensal[m]) },
                          { nome: "Voltaram em 30 dias", cor: TEAL, valores: mensal.map((m) => fonte.mensal_volta[m]) }]} />
@@ -84,7 +125,7 @@ export function VisaoGeral({ dados, filtro, setFiltro }) {
       </div>
 
       <div className="grade">
-        <Cartao titulo="Comorbidades registradas" sub="% dos pacientes" nota="Só diagnóstico principal em meses anteriores: a presença real das doenças é bem maior.">
+        <Cartao titulo="Comorbidades registradas" sub="% dos pacientes" nota="Só diagnóstico principal nos 365 dias anteriores: a presença real das doenças é bem maior.">
           <Barras categorias={COMORBIDADES} series={[{ nome: "Pacientes", cor: AZUL, valores: COMORBIDADES.map((c) => div(n(s["c_" + c].sim), n(total))) }]} />
         </Cartao>
         <Cartao titulo="Reinternação por região" sub="% que voltou em 30 dias">
@@ -122,7 +163,7 @@ export function Perfis({ dados, filtro, setFiltro }) {
   const voltou = s.elegiveis.total?.[1];
   const linhasMatriz = Object.entries(s.combinacao).sort((a, b) => (n(b[1]) ?? 0) - (n(a[1]) ?? 0));
   const media = taxa(s.elegiveis.total);
-  const flags = [["f_multi", "2 ou mais comorbidades"], ["f_anterior", "Internação anterior"], ["f_uti", "Passou pela UTI"], ["f_remedio", "Registro de medicamento"], ["f_idoso", "70 anos ou mais"]];
+  const flags = [["f_multi", "2 ou mais comorbidades"], ["f_anterior", "Internação prévia (365 dias)"], ["f_uti", "Passou pela UTI"], ["f_remedio", "Registro de medicamento"], ["f_idoso", "70 anos ou mais"]];
   const entre = (t, comVolta) => {
     if (!t.sim || voltou == null) return null;
     return comVolta ? div(t.sim[1], voltou) : div(t.sim[0] - t.sim[1], total - voltou);
@@ -135,7 +176,7 @@ export function Perfis({ dados, filtro, setFiltro }) {
   });
   const pct = (vs) => { const t = vs.reduce((a, v) => a + (v ?? 0), 0); return vs.map((v) => div(v, t)); };
   const perfis = [["idosos", "Idosos com múltiplas comorbidades", "70 anos ou mais e 2+ registradas"],
-    ["recorrente", "Histórico recorrente", "2 ou mais internações anteriores"],
+    ["recorrente", "Histórico recorrente", "2 ou mais internações nos 365 dias antes"],
     ["complexo", "Maior complexidade hospitalar", "passaram pela UTI"]];
 
   return (
@@ -144,9 +185,9 @@ export function Perfis({ dados, filtro, setFiltro }) {
       <Filtros filtro={filtro} setFiltro={setFiltro} />
       <div className="kpis">
         <Kpi rotulo="Múltiplas comorbidades" icone="fa-layer-group" valor={div(n(s.f_multi.sim), total)} formato={porcento} legenda="2 ou mais registradas" />
-        <Kpi rotulo="Com histórico de internação" icone="fa-clock-rotate-left" cor={TEAL} valor={div(n(s.f_anterior.sim), total)} formato={porcento} legenda="desde 2022" />
+        <Kpi rotulo="Com histórico de internação" icone="fa-clock-rotate-left" cor={TEAL} valor={div(n(s.f_anterior.sim), total)} formato={porcento} legenda="nos 365 dias antes" />
         <Kpi rotulo="Com internação em UTI" icone="fa-bed-pulse" cor={LARANJA} valor={div(n(s.f_uti.sim), total)} formato={porcento} legenda="no episódio analisado" />
-        <Kpi rotulo="3 ou mais internações antes" icone="fa-repeat" valor={div(n(s.f_tres.sim), total)} formato={porcento} legenda="desde 2022" />
+        <Kpi rotulo="3 ou mais internações antes" icone="fa-repeat" valor={div(n(s.f_tres.sim), total)} formato={porcento} legenda="nos 365 dias antes" />
       </div>
 
       <Cartao titulo="Matriz de comorbidades" sub="Combinações registradas junto da insuficiência cardíaca. Laranja = acima da média do recorte.">
@@ -245,7 +286,7 @@ export function Trajetorias({ dados, filtro, setFiltro }) {
         <Kpi rotulo="Sacubitril-valsartana" icone="fa-capsules" cor={TEAL} valor={div(n(s.sacu.sim), total)} formato={porcento} legenda="com registro após a alta" />
         <Kpi rotulo="Mediana até o 1º registro" icone="fa-hourglass-half" cor={LARANJA} valor={s.mediana_sacu} formato={(v) => `${numero(v)} meses`}
              legenda={`sacubitril, novos usuários · dapagliflozina: ${s.mediana_dapa == null ? "oculto" : numero(s.mediana_dapa) + " meses"}`} />
-        <Kpi rotulo="Pacientes com alta" icone="fa-door-open" valor={total} legenda="com vida, até 01/12/2025" />
+        <Kpi rotulo="Pacientes com alta" icone="fa-door-open" valor={total} legenda="com vida e 30 dias de seguimento" />
       </div>
 
       <Cartao titulo="Registros de medicamentos ao longo do tempo" sub="Pessoas com registro em cada trimestre" nota="Registro no SUS (APAC), não uso real. Dapagliflozina também é usada para diabetes.">
@@ -295,11 +336,66 @@ export function Oportunidades({ dados }) {
   );
 }
 
-export function Preditiva() {
+const d3 = (v) => v.toFixed(3).replace(".", ",");
+
+export function Preditiva({ dados }) {
+  const m = dados.modelos;
+  if (!m) return <><Titulo titulo="Inteligência Preditiva" sub="Modelos de aprendizado de máquina para investigar padrões associados à reinternação hospitalar." /><p className="info"><i className="fa-solid fa-circle-info" />Resultados dos modelos indisponíveis.</p></>;
+  const nomes = Object.keys(m.modelos);
+  const cores = [AZUL, TEAL, LARANJA];
+  const ref = m.modelos["Regressão logística"];
+  const decis = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+  const shap = m.importancia_shap.slice(0, 8);
   return (
     <>
-      <Titulo titulo="Inteligência Preditiva" sub="Modelos de aprendizado de máquina para investigar padrões associados à reinternação hospitalar." />
-      <p className="info"><i className="fa-solid fa-circle-info" />Esta página ainda está em construção: nenhum modelo foi treinado até agora.</p>
+      <Titulo titulo="Inteligência Preditiva" sub="Modelos que estimam a probabilidade de reinternação em até 30 dias, com validação em um ano posterior ao do treino." />
+      <div className="kpis">
+        <Kpi rotulo="Treino (2023)" icone="fa-dumbbell" valor={m.n_treino} legenda={`${numero(m.reint_treino)} reinternações`} />
+        <Kpi rotulo="Teste (2024)" icone="fa-vial" cor={TEAL} valor={m.n_teste} legenda={`${numero(m.reint_teste)} reinternações · pacientes diferentes`} />
+        <Kpi rotulo="Melhor AUC no teste" icone="fa-chart-line" cor={LARANJA} valor={Math.max(...nomes.map((n) => m.modelos[n].auc))} formato={d3} legenda="0,5 = acaso · 1,0 = perfeito" />
+        <Kpi rotulo="Só internação prévia" icone="fa-clock-rotate-left" valor={m.auc_so_internacao_previa} formato={d3} legenda="AUC de uma regra simples" />
+      </div>
+
+      <p className="info"><i className="fa-solid fa-triangle-exclamation" />
+        O desempenho foi modesto (AUC perto de 0,58): os modelos ordenam os pacientes só um pouco melhor que o acaso. Com dados administrativos, sem exames nem gravidade clínica, isso é esperado.
+        Não servem para decidir sobre um paciente. Validação temporal interna, não externa.</p>
+
+      <Cartao titulo="Desempenho no teste (2024)" sub="Modelos treinados só com 2023. Intervalo de 95% do AUC por reamostragem.">
+        <div className="rolagem">
+          <table>
+            <thead><tr><th>Modelo</th><th>AUC (IC 95%)</th><th>AUPRC</th><th>Brier</th><th>Sensibilidade</th><th>Especificidade</th><th>Precisão</th><th>F1</th></tr></thead>
+            <tbody>
+              {nomes.map((n) => { const v = m.modelos[n]; return (
+                <tr key={n}><td><b>{n}</b></td><td>{d3(v.auc)} ({d3(v.auc_ic[0])}–{d3(v.auc_ic[1])})</td><td>{d3(v.auprc)}</td><td>{d3(v.brier)}</td>
+                  <td>{porcento(v.sensibilidade)}</td><td>{porcento(v.especificidade)}</td><td>{porcento(v.precisao)}</td><td>{d3(v.f1)}</td></tr>); })}
+            </tbody>
+          </table>
+        </div>
+        <p className="nota">Sensibilidade, especificidade, precisão e F1 usam alerta nos 20% de maior risco. Reinternação no teste: {porcento(m.prevalencia_teste)} (AUPRC de um acaso = esse valor). Brier de referência (sem modelo): {d3(m.brier_referencia)}.</p>
+      </Cartao>
+
+      <div className="grade">
+        <Cartao titulo="Curva ROC" sub="Quanto mais acima da diagonal, melhor">
+          <Roc modelos={nomes.map((n, i) => ({ nome: n, cor: cores[i], auc: m.modelos[n].auc, pontos: m.modelos[n].roc }))} />
+        </Cartao>
+        <Cartao titulo="Calibração (regressão logística)" sub="Risco previsto x observado, por décimo de risco" nota="Cada décimo tem cerca de 920 pacientes. Barras próximas = probabilidades confiáveis.">
+          <Colunas categorias={decis} formato={porcento}
+                   series={[{ nome: "Previsto", cor: CLARO, valores: ref.calibracao.map((c) => c.previsto) }, { nome: "Observado", cor: AZUL, valores: ref.calibracao.map((c) => c.observado) }]} />
+        </Cartao>
+      </div>
+
+      <Cartao titulo="O que mais pesa nas previsões (SHAP, XGBoost)" sub="Média do impacto absoluto de cada variável" nota="Importância no modelo não significa que a variável causa a reinternação.">
+        <Barras categorias={shap.map((s) => s.variavel)} formato={d3} series={[{ nome: "Impacto médio", cor: TEAL, valores: shap.map((s) => s.valor) }]} />
+      </Cartao>
+
+      <Cartao titulo="Como foi feito">
+        <ul>
+          <li>Mesma coorte do restante do painel: primeira internação por I50 em 2023–2024, adultos com alta viva e 30 dias de observação.</li>
+          <li>Variáveis: idade, sexo, diabetes, hipertensão e doença isquêmica registradas nos 365 dias antes, internações prévias, atendimentos ambulatoriais, UTI, dias de internação, região e raça/cor. Nada posterior à alta.</li>
+          <li>Treino em 2023 e teste em 2024; cada paciente aparece uma só vez. Modelos: regressão logística (referência), Random Forest e XGBoost, sem ajuste fino no teste.</li>
+          <li>O modelo estima probabilidade, não diz com certeza quem será reinternado. O desfecho é a reinternação registrada na base.</li>
+        </ul>
+      </Cartao>
     </>
   );
 }
@@ -310,11 +406,11 @@ export function Metodologia() {
       <Titulo titulo="Metodologia" sub="Definições dos indicadores e da base de dados." />
       <Cartao titulo="Definições">
         <ul>
-          <li>Entra o primeiro episódio com I50 de cada adulto de 2022 a 2025. Nova entrada até 1 dia após a alta conta como o mesmo episódio.</li>
-          <li>Reinternação: nova internação, por qualquer causa, de 2 a 30 dias após a alta. Elegível quem teve alta com vida até 01/12/2025.</li>
+          <li>Entra a primeira internação por I50 de cada adulto entre janeiro de 2023 e dezembro de 2024, com alta viva e 30 dias de observação. Nova entrada até 1 dia após a alta conta como o mesmo episódio.</li>
+          <li>Reinternação: nova internação, por qualquer causa, de 2 a 30 dias após a alta. </li>
           <li>Mortalidade hospitalar: óbito no primeiro episódio. Mortes fora do hospital não aparecem.</li>
-          <li>Comorbidades: diagnóstico principal em meses anteriores (o diagnóstico secundário vem vazio na base).</li>
-          <li>Filtro de ano = ano da primeira internação. Os filtros são aplicados um por vez.</li>
+          <li>Comorbidades e internações prévias: registros nos 365 dias anteriores à internação (só diagnóstico principal; o secundário vem vazio na base).</li>
+          <li>Filtro de ano = ano da internação de referência (2023 ou 2024). Os filtros são aplicados um por vez.</li>
           <li>Grupos com menos de 10 pessoas são ocultados, junto com o necessário para não serem deduzidos.</li>
         </ul>
       </Cartao>

@@ -218,3 +218,30 @@ export function Mapa({ mapa, linhas, media }) {
     </div>
   );
 }
+
+/* Curva ROC: uma linha por modelo, diagonal = acaso. */
+export function Roc({ modelos }) {
+  const T = 300, M = 36;
+  const x = (v) => M + v * (T - M - 20), y = (v) => T - M - v * (T - M - 8);
+  return (
+    <>
+      <Legenda series={modelos} />
+      <svg className="roc" viewBox={`0 0 ${T} ${T}`}>
+        {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+          <g key={t}>
+            <line x1={M} x2={x(1)} y1={y(t)} y2={y(t)} className="guia" />
+            <text x={M - 6} y={y(t) + 4} textAnchor="end">{Math.round(t * 100)}%</text>
+            <text x={x(t)} y={T - M + 16} textAnchor="middle">{Math.round(t * 100)}%</text>
+          </g>
+        ))}
+        <line x1={x(0)} y1={y(0)} x2={x(1)} y2={y(1)} className="acaso" />
+        {modelos.map((m) => (
+          <path key={m.nome} d={m.pontos.map(([a, b], i) => `${i ? "L" : "M"}${x(a)},${y(b)}`).join("")} style={{ stroke: m.cor }}
+                data-dica={`${m.nome}\nAUC ${m.auc.toFixed(3).replace(".", ",")}`} />
+        ))}
+        <text x={(M + T) / 2} y={T - 4} textAnchor="middle">Falsos positivos (1 − especificidade)</text>
+        <text transform={`translate(10 ${(T - M) / 2}) rotate(-90)`} textAnchor="middle">Sensibilidade</text>
+      </svg>
+    </>
+  );
+}

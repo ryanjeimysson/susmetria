@@ -28,6 +28,7 @@ def dados():
         "remedios": tabela("remedios_regiao"),
         "mapa": json.loads((DADOS / "mapa_uf.json").read_text()),
         "segmentos": json.loads((DADOS / "segmentos.json").read_text()),
+        "modelos": json.loads((DADOS / "modelos.json").read_text()) if (DADOS / "modelos.json").exists() else None,
     }
 
 

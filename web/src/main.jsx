@@ -66,12 +66,17 @@ function App() {
         <header>
           <button onClick={() => setRecolhido(!recolhido)} aria-label="Mostrar ou esconder o menu"><i className="fa-solid fa-table-columns" /></button>
           <span>Plataforma de inteligência em saúde pública</span>
-          <em>DADOS REAIS AGREGADOS — SEM AJUSTE</em>
+          <small className="fonte-topo">Fonte: Nexus Cardiometabólico · Precision Data, versão 2026.11</small>
         </header>
         <main key={atual[0]}>
           {erro ? <p className="aviso">Não foi possível carregar os dados da API.</p>
             : !dados ? <p className="aviso">Carregando…</p>
             : <Pagina dados={dados} filtro={filtro} setFiltro={setFiltro} />}
+          <footer className="fonte">
+            <b>Fonte dos dados:</b> Nexus Cardiometabólico — Study a thon Dasa Brasil 2026, Precision Data, versão 2026.11, sob Termos de Uso de Dados v1.0.
+            Totais agregados; grupos com menos de 10 pessoas ocultados. Oliveira JCB, Sarmento TTR, Rocha DMUP, et al. Pharmacoepidemiol Drug Saf. 2026;35(6):e70391.
+            doi:10.1002/pds.70391
+          </footer>
         </main>
       </div>
     </div>

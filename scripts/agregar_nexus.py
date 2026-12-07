@@ -1,5 +1,6 @@
 """Gera as tabelas agregadas (insuficiência cardíaca, I50) usadas pelo dashboard.
 
+Coorte (igual à do pôster): primeira internação por I50 em 2023–2024, histórico de 365 dias.
 Termos de Uso Nexus v1.0: só saem totais; células com menos de 10 pessoas são suprimidas.
 """
 from pathlib import Path
@@ -51,13 +52,17 @@ ep = linhas.groupby("episodio").agg(
     uti=("qt_diarias_uti", "sum"), valor=("val_tot_internacao", "sum"))
 ep["ordem"] = ep.groupby("patient_id").cumcount()
 
-primeiro = ep[ep["ic"]].sort_values("entrada").drop_duplicates("patient_id")
+janela = ep[ep["ic"] & ep["entrada"].between("2023-01-01", "2024-12-31")]
+primeiro = janela.sort_values("entrada").drop_duplicates("patient_id")
 primeiro = primeiro[primeiro["idade"].between(18, 130)]
-base = primeiro[~primeiro["obito"] & (primeiro["saida"] <= "2025-12-01")].copy()
+base = primeiro[~primeiro["obito"] & (primeiro["saida"] <= pd.Timestamp("2025-12-01") - pd.Timedelta(days=30))].copy()
 
 pares = base[["patient_id", "saida"]].merge(ep[["patient_id", "entrada"]], on="patient_id")
 pares["dias"] = (pares["entrada"] - pares["saida"]).dt.days
 retorno = pares[pares["dias"] >= 2].groupby("patient_id")["dias"].min()
+prev = base[["patient_id", "entrada"]].merge(ep[["patient_id", "entrada", "saida"]], on="patient_id", suffixes=("", "_prev"))
+prev = prev[(prev["saida"] < prev["entrada"]) & (prev["entrada_prev"] >= prev["entrada"] - pd.Timedelta(days=365))]
+base["previas"] = base["patient_id"].map(prev.groupby("patient_id").size()).fillna(0).astype(int)
 base["dias_retorno"] = base["patient_id"].map(retorno)
 base["reint"] = base["dias_retorno"] <= 30
 
@@ -67,7 +72,7 @@ base["regiao"] = codigo.where(codigo.isin(UF.keys())).str[:1].map(REGIAO).fillna
 base["faixa"] = pd.cut(base["idade"], [17, 39, 49, 59, 69, 79, 130],
                        labels=["18-39", "40-49", "50-59", "60-69", "70-79", "80+"]).astype(str)
 base["uti_grupo"] = np.where(base["uti"] > 0, "Passou pela UTI", "Sem UTI")
-base["anterior"] = np.where(base["ordem"] > 0, "Já tinha internação", "Sem internação anterior")
+base["anterior"] = np.where(base["previas"] > 0, "Já tinha internação", "Sem internação anterior")
 
 # comorbidades: diagnóstico principal registrado em mês anterior ao da internação
 hist = eventos.to_table(
@@ -75,7 +80,8 @@ hist = eventos.to_table(
     filter=ds.field("patient_id").isin(ic) & ds.field("grupo_cardiometabolico").isin(list(COMORBIDADES)),
 ).to_pandas()
 hist = hist.merge(base[["patient_id", "entrada"]], on="patient_id")
-hist = hist[pd.to_datetime(hist["dt_atend"]) < hist["entrada"].dt.to_period("M").dt.to_timestamp()]
+data_h = pd.to_datetime(hist["dt_atend"])
+hist = hist[(data_h >= hist["entrada"] - pd.Timedelta(days=365)) & (data_h < hist["entrada"].dt.to_period("M").dt.to_timestamp())]
 for grupo, nome in COMORBIDADES.items():
     base[nome] = base["patient_id"].isin(hist.loc[hist["grupo_cardiometabolico"] == grupo, "patient_id"])
 tres = ["Hipertensão", "Diabetes", "Doença isquêmica"]
@@ -137,6 +143,7 @@ apac = eventos.to_table(
     columns=["patient_id", "dt_atend", "nm_proc_id"],
     filter=(ds.field("base") == "sia_am") & ds.field("patient_id").isin(ic),
 ).to_pandas()
+apac = apac[apac["patient_id"].isin(base["patient_id"])]
 apac["ano"] = pd.to_datetime(apac["dt_atend"]).dt.year.astype(str)
 regioes = []
 for chave, nome in [("DAPAGLIFLOZINA", "Dapagliflozina"), ("SACUBITRIL", "Sacubitril-valsartana")]:
@@ -190,7 +197,7 @@ def proteger(n, e=None):
 
 FAIXAS = ["18-39", "40-49", "50-59", "60-69", "70-79", "80+"]
 REGIOES = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"]
-ANOS = ["2022", "2023", "2024", "2025"]
+ANOS = ["2023", "2024"]
 FILTROS = {"ano": ANOS, "faixa": FAIXAS, "sexo": ["FEMININO", "MASCULINO"], "regiao": REGIOES}
 
 
@@ -228,7 +235,7 @@ espera = {k: depois_da_alta(v) for k, v in meses_rem.items()}
 todos_rem = pd.concat(meses_rem.values())
 ja = todos_rem[todos_rem["mes"] <= todos_rem["patient_id"].map(mes_alta)]["patient_id"]
 
-anteriores = b["ordem"]
+anteriores = b["previas"]
 qtd_comorb = b[list(COMORBIDADES.values())].sum(axis=1)
 sim = lambda c: np.where(c, "sim", "nao")
 b = b.assign(
@@ -256,7 +263,7 @@ longo = longo.assign(volta=pd.cut(longo["dias_retorno"], [1, 30, 90, 180, 365],
 
 p = atributos(primeiro)
 p["f_obito"] = sim(p["obito"])
-todos_ep = atributos(ep[ep["ic"] & ep["idade"].between(18, 130)])
+todos_ep = atributos(ep[ep["ic"] & ep["idade"].between(18, 130) & ep["entrada"].between("2023-01-01", "2024-12-31")])
 todos_ep["um"] = "total"
 
 perfil_ids = {
