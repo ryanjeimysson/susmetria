@@ -350,9 +350,9 @@ export function Preditiva({ dados }) {
     <>
       <Titulo titulo="Inteligência Preditiva" sub="Modelos que estimam a probabilidade de reinternação em até 30 dias, com validação em um ano posterior ao do treino." />
       <div className="kpis">
-        <Kpi rotulo="Treino (2023)" icone="fa-dumbbell" valor={m.n_treino} legenda={`${numero(m.reint_treino)} reinternações`} />
-        <Kpi rotulo="Teste (2024)" icone="fa-vial" cor={TEAL} valor={m.n_teste} legenda={`${numero(m.reint_teste)} reinternações · pacientes diferentes`} />
-        <Kpi rotulo="Melhor AUC no teste" icone="fa-chart-line" cor={LARANJA} valor={Math.max(...nomes.map((n) => m.modelos[n].auc))} formato={d3} legenda="0,5 = acaso · 1,0 = perfeito" />
+        <Kpi rotulo="Pacientes usados para ensinar o modelo (2023)" icone="fa-dumbbell" valor={m.n_treino} legenda={`${numero(m.reint_treino)} reinternações`} />
+        <Kpi rotulo="Pacientes usados para conferir o modelo (2024)" icone="fa-vial" cor={TEAL} valor={m.n_teste} legenda={`${numero(m.reint_teste)} reinternações · pessoas diferentes das de 2023`} />
+        <Kpi rotulo="Nota do melhor modelo" icone="fa-chart-line" cor={LARANJA} valor={Math.max(...nomes.map((n) => m.modelos[n].auc))} formato={d3} legenda="AUC: 0,5 = chute · 1,0 = acerto perfeito" />
         <Kpi rotulo="Só internação prévia" icone="fa-clock-rotate-left" valor={m.auc_so_internacao_previa} formato={d3} legenda="AUC de uma regra simples" />
       </div>
 
@@ -360,7 +360,7 @@ export function Preditiva({ dados }) {
         O desempenho foi modesto (AUC perto de 0,58): os modelos ordenam os pacientes só um pouco melhor que o acaso. Com dados administrativos, sem exames nem gravidade clínica, isso é esperado.
         Não servem para decidir sobre um paciente. Validação temporal interna, não externa.</p>
 
-      <Cartao titulo="Desempenho no teste (2024)" sub="Modelos treinados só com 2023. Intervalo de 95% do AUC por reamostragem.">
+      <Cartao titulo="Como o modelo se saiu com os pacientes de 2024" sub="Modelos treinados só com 2023. Intervalo de 95% do AUC por reamostragem.">
         <div className="rolagem">
           <table>
             <thead><tr><th>Modelo</th><th>AUC (IC 95%)</th><th>AUPRC</th><th>Brier</th><th>Sensibilidade</th><th>Especificidade</th><th>Precisão</th><th>F1</th></tr></thead>
