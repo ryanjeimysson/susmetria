@@ -109,7 +109,7 @@ limpar((125, 2335, 750, 3075))
 caixa((130, 2340, 745, 3080),
       "Coorte retrospectiva (SIA/SIH vinculados por patient_id). Inclusão: primeira internação por I50 em 2023–2024, adultos, alta viva e 30 dias de observação. "
       "Histórico: 365 dias antes (base desde 01/01/2022). Desfecho: nova internação por qualquer causa 2–30 dias após a alta (≤1 dia = mesma internação). "
-      "Análise: proporções com IC 95% (Wilson), RR, regressão logística ajustada e motivos por CID agrupado (proposta da mentoria, OPTIMIZE-HF³, não validada). "
+      "Internação prévia: SIH; acompanhamento: SIA (sim/não). Análise: IC 95% (Wilson), RR, regressão logística; CID principal em 12 grupos clínicos pré-definidos (OPTIMIZE-HF³). "
       "Modelos: RL, Random Forest e XGBoost (treino 2023, teste 2024). Só dados agregados; células <10 suprimidas.", 28, NAVY, min_tam=20, entrelinha=1.3)
 
 # ---- resultados
@@ -134,16 +134,19 @@ limpar(*[(1181, y, 1250, y + 28) for y, _, _ in linhas_tabela], *[(1334, y, 1403
 for y, sem, com in linhas_tabela:
     linha(1160, y + 2, sem, 18, NAVY)
     linha(1330, y + 2, com, 18, NAVY)
-for antigo, novo in [("Diabetes (%)", "Diabetes reg.* (%)"), ("Hipertensão (%)", "Hipertensão reg.* (%)"), ("Doença isquêmica (%)", "D. isquêmica reg.* (%)")]:
+for antigo, novo in [("Diabetes (%)", "Acomp. DM (SIA)* (%)"), ("Hipertensão (%)", "Acomp. HAS (SIA)* (%)"), ("Doença isquêmica (%)", "Acomp. DIC (SIA)* (%)")]:
     trocar(antigo, novo, 22, NAVY)
-linha(904, 2318, "% (IC 95% Wilson). *CID principal (SIA/SIH) em 365 d: não é prevalência.", 18, NAVY)
-trocar("Internações prévias", "Internação prévia ≥1", 24, NAVY)
+linha(904, 2318, "% (IC 95% Wilson). *SIA em 365 d, sim/não: não é prevalência.", 18, NAVY)
+trocar("Internações prévias", "Int. prévia ≥1 (SIH)", 22, NAVY)
 
 limpar(*[achar(t) for t in ["Se a regressão for executada, preencher:", "Fator: [nome]", "OR ajustado: [valor]",
                               "IC 95%: [limite inferior–superior]", "Ajuste por: [variáveis incluídas]"]])
 trocar("3  Associações ajustadas", "3  Associações ajustadas e modelos", 28, NAVY, "arialb")
-caixa((904, 2492, 1500, 2580),
-      f"Internação prévia (≥1): OR ajustado {dec(a['or'])} (IC 95% {dec(a['ic_inf'])}–{dec(a['ic_sup'])}), por idade, sexo, DM, HAS, DIC, região e ano.", 23, NAVY, min_tam=18)
+AG = d["ajustado_grupos"]
+og = lambda k: dec(AG[f"Internação prévia por {k} (SIH)"]["or"])
+caixa((904, 2488, 1500, 2592),
+      f"Internação prévia (≥1, SIH): OR ajustado {dec(a['or'])} (IC 95% {dec(a['ic_inf'])}–{dec(a['ic_sup'])}), por idade, sexo, DM/HAS/DIC (SIA), região e ano. "
+      f"Por grupo (SIH): IC {og('IC')}; edema {og('Edema')}; infecção {og('Infecção')}; DIC {og('DIC')}.", 21, NAVY, min_tam=16, entrelinha=1.22)
 linha(904, 2600, "Modelos preditivos (treino 2023, teste 2024)", 22, NAVY, "arialb")
 linha(904, 2630, f"Regressão logística: AUC {d3(ML['Regressão logística']['auc'])} (IC 95% {d3(ML['Regressão logística']['auc_ic'][0])}–{d3(ML['Regressão logística']['auc_ic'][1])})", 19, NAVY)
 linha(904, 2654, f"RF {d3(ML['Random Forest']['auc'])} · XGBoost {d3(ML['XGBoost']['auc'])} · só internação prévia {d3(md['auc_so_internacao_previa'])}", 19, NAVY)
@@ -153,14 +156,17 @@ linha(904, 2702, "AUC 0,5 = acaso: modesta; não serve para decisão individual.
 limpar((904, 2880, 1500, 2960))
 caixa((904, 2880, 1500, 3030),
       f"Diferença absoluta de {pc(d['dif_pp'])} p.p. (RR bruto {dec(d['rr_bruto'])}); gradiente 0/1/2+ com RR {dec(G['1']['rr'])} e {dec(G['2+']['rr'])}; "
-      f"{pc(MV['Insuficiência cardíaca (I50)']['pct'])}% das reinternações foram por I50; AUC {d3(ML['Regressão logística']['auc'])} (modesta).", 26, NAVY, min_tam=16)
+      f"{pc(MV['Insuficiência cardíaca']['pct'])}% das reinternações foram por IC; AUC {d3(ML['Regressão logística']['auc'])} (modesta).", 26, NAVY, min_tam=16)
 
 # ---- retrato da afecção
-trocar("Comorbidades investigadas", "Registro* (CID principal, SIA/SIH, 365 d)", 26, NAVY)
+trocar("Comorbidades investigadas", "Acompanhamento SIA (sim/não, 365 d)", 26, NAVY)
+trocar("Diabetes: E10–E14", "Diabetes: E10–E14, E16.0–E16.2", 26, NAVY)
+trocar("Hipertensão: I10–I15", "Hipertensão: I10, I12, I15", 26, NAVY)
+trocar("Doença isquêmica: I20–I25", "Coronariana: I20–I25", 26, NAVY)
 limpar(achar("O dashboard apresentará perfil dos pacientes,"), (1642, 1447, 2270, 1610),
        achar("[Inserir imagem do dashboard validado]"))
 linha(1642, 1420, "Reinternação em 30 dias por número de", 25, NAVY, "arialb")
-linha(1642, 1450, "internações prévias (365 dias)", 25, NAVY, "arialb")
+linha(1642, 1450, "internações prévias (SIH, 365 dias)", 25, NAVY, "arialb")
 for i, (g, rot) in enumerate([("0", "Nenhuma"), ("1", "Uma"), ("2+", "Duas ou mais")]):
     y = 1500 + i * 64
     v = G[g]
@@ -182,8 +188,8 @@ caixa((1642, 2552, 2270, 2740),
 # ---- discussão e limitações
 limpar((1642, 2005, 2270, 2242))
 caixa((1642, 2005, 2262, 2335),
-      f"Reinternações: IC {pc(MV['Insuficiência cardíaca (I50)']['pct'])}%, infecção {pc(MV['Pneumonia/infecção respiratória (J09–J18, J20–J22)']['pct'] + MV['Infecção urinária/sepse (N10, N39.0, A40–A41)']['pct'])}%, isquemia {pc(MV['Isquemia coronariana (I20–I25)']['pct'])}%; no Medicare, IC 35,2%¹. "
-      "Comorbidades vêm só do CID principal (sem secundário nem atenção básica) e não medem prevalência (BREATHE: HAS 70,8%, DM 34%²). "
+      f"Reinternações: IC {pc(MV['Insuficiência cardíaca']['pct'])}%, infecção {pc(MV['Infecciosas']['pct'])}%, coronariana {pc(MV['Coronariana']['pct'])}%, edema {pc(MV['Síndrome edemigênica']['pct'])}% (cardíaco, renal ou volêmico); no Medicare, IC 35,2%¹. "
+      "SIA é cobrança de alta complexidade, não prevalência (BREATHE: HAS 70,8%, DM 34%²). "
       f"Sem SIM, óbito após a alta conta como sem reinternação: {pc(d['taxa'])}% tende a estar subestimado. "
       "A Nexus é coorte selecionada; diferenças regionais podem refletir o pareamento.", 24, NAVY, min_tam=16, entrelinha=1.25)
 

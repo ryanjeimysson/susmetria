@@ -14,6 +14,8 @@ S, SR, CR, G = d["selecao"], d["sem_retorno"], d["com_retorno"], d["gradiente"]
 a = d["ajustado"]["Internação prévia (≥1)"]
 tp = d["taxa_previa"]
 MV = d["motivo_reinternacao"]["grupos"]
+AG = d["ajustado_grupos"]
+og = lambda k: dec(AG[f"Internação prévia por {k} (SIH)"]["or"])
 
 br = lambda v: f"{v:,.0f}".replace(",", ".")
 pc = lambda v: f"{v * 100:.1f}".replace(".", ",")
@@ -25,10 +27,10 @@ tabela = "".join(f"<tr><td>{n}</td><td>{s}</td><td>{c}</td></tr>" for n, s, c in
     ("Pacientes (n)", br(SR["n"]), br(CR["n"])),
     ("Idade mediana", f"{SR['idade_mediana']:.0f}", f"{CR['idade_mediana']:.0f}"),
     ("Sexo feminino (%)", com_ic(SR, "fem"), com_ic(CR, "fem")),
-    ("Diabetes reg.* (%)", com_ic(SR, "dm"), com_ic(CR, "dm")),
-    ("Hipertensão reg.* (%)", com_ic(SR, "has"), com_ic(CR, "has")),
-    ("D. isquêmica reg.* (%)", com_ic(SR, "dic"), com_ic(CR, "dic")),
-    ("Internação prévia ≥1", com_ic(SR, "previas1"), com_ic(CR, "previas1"))])
+    ("Acomp. DM (SIA)* (%)", com_ic(SR, "dm"), com_ic(CR, "dm")),
+    ("Acomp. HAS (SIA)* (%)", com_ic(SR, "has"), com_ic(CR, "has")),
+    ("Acomp. DIC (SIA)* (%)", com_ic(SR, "dic"), com_ic(CR, "dic")),
+    ("Int. prévia ≥1 (SIH)", com_ic(SR, "previas1"), com_ic(CR, "previas1"))])
 
 gradiente = "".join(
     f"""<div class="barra{' alta' if g == '2+' else ''}"><span>{rot}</span>
@@ -119,7 +121,7 @@ html = f"""<!DOCTYPE html>
         <section><h2><b>3</b>Dados e métodos</h2>
           <p>Coorte retrospectiva (SIA/SIH vinculados por patient_id). Inclusão: primeira internação por I50 em 2023–2024, adultos, alta viva e 30 dias de observação.
           Histórico: 365 dias antes (base desde 01/01/2022). Desfecho: nova internação por qualquer causa 2–30 dias após a alta (≤1 dia = mesma internação).
-          Análise: proporções com IC 95% (Wilson), RR, regressão logística ajustada e motivos por CID agrupado (proposta da mentoria, OPTIMIZE-HF³, não validada).
+          Internação prévia: SIH; acompanhamento: SIA (sim/não). Análise: IC 95% (Wilson), RR, regressão logística; CID principal em 12 grupos clínicos pré-definidos (OPTIMIZE-HF³).
           Modelos: RL, Random Forest e XGBoost (treino 2023, teste 2024). Só dados agregados; células &lt;10 suprimidas.</p>
         </section>
       </div>
@@ -140,10 +142,10 @@ html = f"""<!DOCTYPE html>
           </div>
           <div class="bloco"><h3>2&nbsp; Comparação entre grupos</h3>
             <table><thead><tr><th>Característica</th><th>Sem retorno</th><th>Com retorno</th></tr></thead><tbody>{tabela}</tbody></table>
-            <p class="nota">% (IC 95% Wilson). *CID principal (SIA/SIH) em 365 d: não é prevalência.</p>
+            <p class="nota">% (IC 95% Wilson). *SIA em 365 d, sim/não: não é prevalência.</p>
           </div>
           <div class="bloco"><h3>3&nbsp; Associações ajustadas e modelos</h3>
-            <p>Internação prévia (≥1): OR ajustado {dec(a['or'])} (IC 95% {dec(a['ic_inf'])}–{dec(a['ic_sup'])}), por idade, sexo, DM, HAS, DIC, região e ano.</p>
+            <p>Internação prévia (≥1, SIH): OR ajustado {dec(a['or'])} (IC 95% {dec(a['ic_inf'])}–{dec(a['ic_sup'])}), por idade, sexo, DM/HAS/DIC (SIA), região e ano. Por grupo (SIH): IC {og('IC')}; edema {og('Edema')}; infecção {og('Infecção')}; DIC {og('DIC')}.</p>
             <div class="modelos"><b>Modelos preditivos (treino 2023, teste 2024)</b><br>
               Regressão logística: AUC {d3(RL['auc'])} (IC 95% {d3(RL['auc_ic'][0])}–{d3(RL['auc_ic'][1])})<br>
               RF {d3(ML['Random Forest']['auc'])} · XGBoost {d3(ML['XGBoost']['auc'])} · só internação prévia {d3(md['auc_so_internacao_previa'])}<br>
@@ -152,22 +154,22 @@ html = f"""<!DOCTYPE html>
           </div>
           <div class="bloco sintese"><h3>Síntese dos achados</h3>
             <p>Diferença absoluta de {pc(d['dif_pp'])} p.p. (RR bruto {dec(d['rr_bruto'])}); gradiente 0/1/2+ com RR {dec(G['1']['rr'])} e {dec(G['2+']['rr'])};
-            {pc(MV['Insuficiência cardíaca (I50)']['pct'])}% das reinternações foram por I50; AUC {d3(RL['auc'])} (modesta).</p>
+            {pc(MV['Insuficiência cardíaca']['pct'])}% das reinternações foram por IC; AUC {d3(RL['auc'])} (modesta).</p>
           </div>
         </section>
       </div>
 
       <div class="col">
         <section class="lista grafico"><h2><b>5</b>Retrato da afecção</h2>
-          <p>INSUFICIÊNCIA CARDÍACA</p><p>CID-10 I50 e subcategorias</p><p>Registro* (CID principal, SIA/SIH, 365 d)</p>
-          <p>Diabetes: E10–E14</p><p>Hipertensão: I10–I15</p><p>Doença isquêmica: I20–I25</p>
-          <h3>Reinternação em 30 dias por número de internações prévias (365 dias)</h3>
+          <p>INSUFICIÊNCIA CARDÍACA</p><p>CID-10 I50 e subcategorias</p><p>Acompanhamento SIA (sim/não, 365 d)</p>
+          <p>Diabetes: E10–E14, E16.0–E16.2</p><p>Hipertensão: I10, I12, I15</p><p>Coronariana: I20–I25</p>
+          <h3>Reinternação em 30 dias por número de internações prévias (SIH, 365 dias)</h3>
           {gradiente}
           <p class="nota" style="margin-top:12px">Associação, não causa (IC 95% de Wilson; RR contra nenhuma). Dashboard interativo: <a href="{URL}">{URL}</a></p>
         </section>
         <section><h2><b>6</b>Discussão e limitações</h2>
-          <p>Reinternações: IC {pc(MV['Insuficiência cardíaca (I50)']['pct'])}%, infecção {pc(MV['Pneumonia/infecção respiratória (J09–J18, J20–J22)']['pct'] + MV['Infecção urinária/sepse (N10, N39.0, A40–A41)']['pct'])}%, isquemia {pc(MV['Isquemia coronariana (I20–I25)']['pct'])}%; no Medicare, IC 35,2%¹.
-          Comorbidades vêm só do CID principal (sem secundário nem atenção básica) e não medem prevalência (BREATHE: HAS 70,8%, DM 34%²).
+          <p>Reinternações: IC {pc(MV['Insuficiência cardíaca']['pct'])}%, infecção {pc(MV['Infecciosas']['pct'])}%, coronariana {pc(MV['Coronariana']['pct'])}%, edema {pc(MV['Síndrome edemigênica']['pct'])}% (cardíaco, renal ou volêmico); no Medicare, IC 35,2%¹.
+          SIA é cobrança de alta complexidade, não prevalência (BREATHE: HAS 70,8%, DM 34%²).
           Sem SIM, óbito após a alta conta como sem reinternação: {pc(d['taxa'])}% tende a estar subestimado.
           A Nexus é coorte selecionada; diferenças regionais podem refletir o pareamento.</p>
         </section>
