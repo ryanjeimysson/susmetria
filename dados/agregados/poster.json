@@ -96,7 +96,8 @@
    "ic": [
     0.11380136316238935,
     0.12522629265451138
-   ]
+   ],
+   "rr": 1.0
   },
   "1": {
    "n": 4587,
@@ -105,7 +106,8 @@
    "ic": [
     0.1484209039005897,
     0.1695690698767673
-   ]
+   ],
+   "rr": 1.3292717283916744
   },
   "2+": {
    "n": 2567,
@@ -114,7 +116,8 @@
    "ic": [
     0.21966724784111819,
     0.2524900410404683
-   ]
+   ],
+   "rr": 1.9739703945096845
   }
  },
  "motivo_reinternacao": {
@@ -125,22 +128,22 @@
     "pct": 0.42298114549982213
    },
    "Outros": {
-    "n": 871,
-    "pct": 0.30985414443258624
+    "n": 789,
+    "pct": 0.28068303094983993
    },
-   "Isquemia (I20–I25)": {
+   "Isquemia coronariana (I20–I25)": {
     "n": 218,
     "pct": 0.07755247242974031
    },
-   "Respiratório/pneumonia (J12–J18, J20–J22, J44)": {
-    "n": 204,
-    "pct": 0.07257203842049093
+   "Pneumonia/infecção respiratória (J09–J18, J20–J22)": {
+    "n": 157,
+    "pct": 0.05585200996086802
    },
-   "Infecção urinária/sepse (N39.0, N10, A40–A41)": {
+   "Infecção urinária/sepse (N10, N39.0, A40–A41)": {
     "n": 118,
     "pct": 0.04197794379224475
    },
-   "Renal (N17–N19)": {
+   "Doença renal (N17–N19)": {
     "n": 107,
     "pct": 0.03806474564212024
    },
@@ -148,20 +151,70 @@
     "n": 77,
     "pct": 0.027392387050871575
    },
+   "DPOC exacerbada (J44)": {
+    "n": 51,
+    "pct": 0.01814300960512273
+   },
+   "AVC (I60–I69)": {
+    "n": 44,
+    "pct": 0.015652792600498042
+   },
+   "Diabetes (E10–E14)": {
+    "n": 34,
+    "pct": 0.012095339736748489
+   },
    "Hipertensão (I10–I15)": {
     "n": 27,
     "pct": 0.0096051227321238
    }
-  }
+  },
+  "outros_top": [
+   {
+    "cid": "I42",
+    "nome": "Outras cardiomiopatias",
+    "n": 38,
+    "pct": 0.01351832088224831
+   },
+   {
+    "cid": "A49",
+    "nome": "Infecção bacteriana não especificada",
+    "n": 38,
+    "pct": 0.01351832088224831
+   },
+   {
+    "cid": "J81",
+    "nome": "Edema pulmonar, não especificado de outra forma",
+    "n": 27,
+    "pct": 0.0096051227321238
+   },
+   {
+    "cid": "K92",
+    "nome": "Melena",
+    "n": 27,
+    "pct": 0.0096051227321238
+   },
+   {
+    "cid": "I05",
+    "nome": "Estenose mitral",
+    "n": 19,
+    "pct": 0.006759160441124155
+   },
+   {
+    "cid": "I44",
+    "nome": "Bloqueio atrioventricular total",
+    "n": 18,
+    "pct": 0.0064034151547491995
+   }
+  ]
  },
  "motivo_internacao_previa": {
   "total": 11472,
   "grupos": {
    "Outros": {
-    "n": 5110,
-    "pct": 0.4454323570432357
+    "n": 4436,
+    "pct": 0.3866806136680614
    },
-   "Isquemia (I20–I25)": {
+   "Isquemia coronariana (I20–I25)": {
     "n": 2164,
     "pct": 0.1886331938633194
    },
@@ -169,11 +222,11 @@
     "n": 1530,
     "pct": 0.13336820083682008
    },
-   "Respiratório/pneumonia (J12–J18, J20–J22, J44)": {
-    "n": 1264,
-    "pct": 0.1101813110181311
+   "Pneumonia/infecção respiratória (J09–J18, J20–J22)": {
+    "n": 940,
+    "pct": 0.08193863319386332
    },
-   "Renal (N17–N19)": {
+   "Doença renal (N17–N19)": {
     "n": 495,
     "pct": 0.043148535564853555
    },
@@ -181,7 +234,19 @@
     "n": 410,
     "pct": 0.03573919107391911
    },
-   "Infecção urinária/sepse (N39.0, N10, A40–A41)": {
+   "DPOC exacerbada (J44)": {
+    "n": 344,
+    "pct": 0.0299860529986053
+   },
+   "AVC (I60–I69)": {
+    "n": 327,
+    "pct": 0.02850418410041841
+   },
+   "Diabetes (E10–E14)": {
+    "n": 327,
+    "pct": 0.02850418410041841
+   },
+   "Infecção urinária/sepse (N10, N39.0, A40–A41)": {
     "n": 310,
     "pct": 0.02702231520223152
    },
@@ -189,7 +254,45 @@
     "n": 189,
     "pct": 0.01647489539748954
    }
-  }
+  },
+  "outros_top": [
+   {
+    "cid": "J81",
+    "nome": "Edema pulmonar, não especificado de outra forma",
+    "n": 203,
+    "pct": 0.017695258019525803
+   },
+   {
+    "cid": "K92",
+    "nome": "Melena",
+    "n": 138,
+    "pct": 0.01202928870292887
+   },
+   {
+    "cid": "I42",
+    "nome": "Outras cardiomiopatias",
+    "n": 127,
+    "pct": 0.011070432357043235
+   },
+   {
+    "cid": "A49",
+    "nome": "Infecção bacteriana não especificada",
+    "n": 123,
+    "pct": 0.010721757322175732
+   },
+   {
+    "cid": "I44",
+    "nome": "Bloqueio atrioventricular total",
+    "n": 112,
+    "pct": 0.009762900976290097
+   },
+   {
+    "cid": "I05",
+    "nome": "Estenose mitral",
+    "n": 76,
+    "pct": 0.006624825662482566
+   }
+  ]
  },
  "primeiro_evento_base": "2022-01-01",
  "regiao_nao_informada": 0,

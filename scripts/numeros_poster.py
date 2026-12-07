@@ -22,7 +22,7 @@ sih = ds.field("base") == "sih_sp"
 ic = eventos.to_table(columns=["patient_id"], filter=sih & pc.starts_with(ds.field("cidpri"), "I50")
                       ).column("patient_id").unique()
 lin = eventos.to_table(
-    columns=["patient_id", "atendimento_id", "dt_atend", "dt_saida_inter", "cidpri", "morte", "nu_idade",
+    columns=["patient_id", "atendimento_id", "dt_atend", "dt_saida_inter", "cidpri", "nm_cidpri", "morte", "nu_idade",
              "nm_sexo", "munpac", "qt_diarias_uti"],
     filter=sih & ds.field("patient_id").isin(ic)).to_pandas().drop_duplicates("atendimento_id")
 lin["entrada"] = pd.to_datetime(lin["dt_atend"], errors="coerce")
@@ -91,16 +91,22 @@ def wilson(k, n, z=1.96):
 
 
 def grupo_cid(cid):
-    """Agrupamento sugerido (OPTIMIZE-HF) para motivos de internação."""
-    c3 = str(cid)[:3]
+    """Agrupamento proposto pela mentoria (inspirado no OPTIMIZE-HF); não é classificação validada."""
+    c3, c4 = str(cid)[:3], str(cid)[:4]
     if c3 == "I50": return "Insuficiência cardíaca (I50)"
-    if "I20" <= c3 <= "I25": return "Isquemia (I20–I25)"
+    if "J09" <= c3 <= "J18" or "J20" <= c3 <= "J22": return "Pneumonia/infecção respiratória (J09–J18, J20–J22)"
+    if c3 == "J44": return "DPOC exacerbada (J44)"
+    if "I20" <= c3 <= "I25": return "Isquemia coronariana (I20–I25)"
     if "I47" <= c3 <= "I49": return "Arritmia (I47–I49)"
-    if "J12" <= c3 <= "J18" or "J20" <= c3 <= "J22" or c3 == "J44": return "Respiratório/pneumonia (J12–J18, J20–J22, J44)"
-    if str(cid)[:4] == "N390" or c3 == "N10" or c3 in ("A40", "A41"): return "Infecção urinária/sepse (N39.0, N10, A40–A41)"
-    if "N17" <= c3 <= "N19": return "Renal (N17–N19)"
+    if "N17" <= c3 <= "N19": return "Doença renal (N17–N19)"
     if "I10" <= c3 <= "I15": return "Hipertensão (I10–I15)"
+    if c3 == "N10" or c4 == "N390" or c3 in ("A40", "A41"): return "Infecção urinária/sepse (N10, N39.0, A40–A41)"
+    if "E10" <= c3 <= "E14": return "Diabetes (E10–E14)"
+    if "I60" <= c3 <= "I69": return "AVC (I60–I69)"
     return "Outros"
+
+
+NOME_CID = lin.assign(c3=lin["cidpri"].str[:3]).dropna(subset=["nm_cidpri"]).drop_duplicates("c3").set_index("c3")["nm_cidpri"]
 
 
 def motivos(serie):
@@ -110,7 +116,10 @@ def motivos(serie):
     peq = cont[(cont < 10) & (cont.index != "Outros")]
     cont = cont.drop(peq.index)
     cont["Outros"] = cont.get("Outros", 0) + peq.sum()
-    return {"total": tot, "grupos": {k: {"n": int(v), "pct": float(v / tot)} for k, v in cont.items()}}
+    outros = serie[serie.map(grupo_cid) == "Outros"].str[:3].value_counts()
+    outros = outros[outros >= 10].head(6)
+    return {"total": tot, "grupos": {k: {"n": int(v), "pct": float(v / tot)} for k, v in cont.items()},
+            "outros_top": [{"cid": k, "nome": str(NOME_CID.get(k, "")), "n": int(v), "pct": float(v / tot)} for k, v in outros.items()]}
 
 
 def coluna(d):
@@ -152,7 +161,8 @@ saida = {
     "rr_bruto": float(c.loc[c["previas"] >= 1, "reint"].mean() / c.loc[c["previas"] == 0, "reint"].mean()),
     "dif_pp": float(c.loc[c["previas"] >= 1, "reint"].mean() - c.loc[c["previas"] == 0, "reint"].mean()),
     "gradiente": {g: {"n": int(m.sum()), "reint": int(c.loc[m, "reint"].sum()), "taxa": float(c.loc[m, "reint"].mean()),
-                      "ic": wilson(int(c.loc[m, "reint"].sum()), int(m.sum()))}
+                      "ic": wilson(int(c.loc[m, "reint"].sum()), int(m.sum())),
+                      "rr": float(c.loc[m, "reint"].mean() / c.loc[c["previas"] == 0, "reint"].mean())}
                   for g, m in [("0", c["previas"] == 0), ("1", c["previas"] == 1), ("2+", c["previas"] >= 2)]},
     "motivo_reinternacao": motivos(motivo_volta),
     "motivo_internacao_previa": motivos(motivo_prev),

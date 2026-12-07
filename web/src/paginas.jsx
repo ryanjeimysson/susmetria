@@ -288,14 +288,15 @@ export function Trajetorias({ dados, filtro, setFiltro }) {
             const m = dados.poster[k];
             const gs = Object.entries(m.grupos).sort((a, b) => (a[0] === "Outros") - (b[0] === "Outros") || b[1].n - a[1].n);
             return (
-              <Cartao key={k} titulo={t} sub={`CID principal agrupado (OPTIMIZE-HF) · ${numero(m.total)} internações`} nota="Coorte toda, sem filtro. Grupos com menos de 10 vão para Outros.">
+              <Cartao key={k} titulo={t} sub={`CID principal agrupado · ${numero(m.total)} internações`}
+                      nota={`Coorte toda, sem filtro. Grupos com menos de 10 vão para Outros. Mais comuns em Outros: ${m.outros_top.map((o) => `${o.cid} ${o.nome} (${porcento(o.pct)})`).join("; ")}.`}>
                 <Barras categorias={gs.map(([g]) => g)} dica={(i) => `${numero(gs[i][1].n)} internações`}
                         series={[{ nome: "% das internações", cor: AZUL, valores: gs.map(([, v]) => v.pct) }]} />
               </Cartao>
             );
           })}
         </div>
-        <p className="info"><i className="fa-solid fa-circle-info" />O desfecho é reinternação por qualquer causa. O CID principal indica o motivo registrado, não garante a causa real.</p>
+        <p className="info"><i className="fa-solid fa-circle-info" />O desfecho é reinternação por qualquer causa: no Medicare, só 35,2% das reinternações em 30 dias após IC foram pela própria IC (Dharmarajan et al., JAMA 2013). O agrupamento é uma proposta da mentoria inspirada nos precipitantes do OPTIMIZE-HF (Fonarow et al., 2008), não uma classificação validada. O CID principal indica o motivo registrado, não garante a causa real.</p>
       </>)}
 
       <h2>Continuidade do tratamento</h2>
@@ -440,7 +441,9 @@ export function Metodologia() {
           <li>Comparações brutas: mostram associação, não causa, e não servem para decidir sobre um paciente.</li>
           <li>A coorte exige registros repetidos e não representa todos os usuários do SUS. Atenção básica não está incluída.</li>
           <li>Desfecho por qualquer causa: não dá para saber com certeza por que o paciente reinternou (o CID principal é só o motivo registrado).</li>
-          <li>Comorbidades registradas, não prevalência real: vêm só do CID principal de registros ambulatoriais e hospitalares nos 365 dias anteriores; o diagnóstico secundário vem vazio. Diabetes (~5%) e hipertensão (~4,5%) mostram sub-registro.</li>
+          <li>Comorbidades registradas, não prevalência real: vêm só do CID principal de registros ambulatoriais e hospitalares nos 365 dias anteriores; o diagnóstico secundário vem vazio. Diabetes (~5%) e hipertensão (~4,5%) mostram sub-registro: no registro BREATHE, 70,8% dos internados por IC tinham hipertensão e 34% diabetes (Albuquerque et al., 2015).</li>
+          <li>Motivos das internações: CID principal agrupado em IC, pneumonia/infecção respiratória, DPOC, isquemia, arritmia, doença renal, hipertensão, infecção urinária/sepse, diabetes, AVC e outros. Proposta da mentoria inspirada no OPTIMIZE-HF; não é classificação validada.</li>
+          <li>A Nexus usa pareamento determinístico (CEP, data de nascimento e sexo) só com pares únicos e é enriquecida de cuidado especializado; serve para trajetórias, não para inferência populacional (Oliveira et al., 2026). Diferenças entre regiões podem refletir cobertura do pareamento, não risco.</li>
           <li>A base começa em 01/01/2022, então quem internou em 2023 tem os 365 dias de histórico completos.</li>
           <li>A Nexus não tem o SIM (óbitos) vinculado: quem morre após a alta conta como "sem reinternação", então a taxa de 14,4% está subestimada.</li>
           <li>Internação prévia indica gravidade e cronicidade: "quem já vinha internando é o grupo de maior risco", não "internar antes causa reinternação".</li>
