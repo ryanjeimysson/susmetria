@@ -87,7 +87,7 @@ t2 = "cardíaca: internação prévia como marcador de risco na coorte Nexus"
 tam = 72
 while MEDIDA["arialb"].text_length(t2, tam) > 2290 - r.x0: tam -= 1
 linha(r.x0, r.y0 + (72 - tam) * 0.9, t2, tam, BRANCO, "arialb")
-trocar("[Nomes dos integrantes]", "Ryan e Isabelly", 34, BRANCO)
+trocar("[Nomes dos integrantes]", "Ryan Jeimysson e Isabelly Viana", 34, BRANCO)
 r1 = achar("[Instituições confirmadas]"); r2 = achar("· Versão para preenchimento")
 limpar(r1, r2)
 linha(r1.x0, r1.y0, "FIAP · Dados: Nexus Cardiometabólico, versão 2026.11", 26, AZUL)
