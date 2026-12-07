@@ -7,7 +7,7 @@ import pymupdf
 RAIZ = Path(__file__).resolve().parent.parent
 MODELO = Path.home() / "Downloads" / "SUSmetria_Poster_Para_Preencher.pdf"
 SAIDA = RAIZ / "entrega" / "SUSmetria_Poster_Preenchido.pdf"
-URL = "http://kyrlxzknkfakyod9hs9avrv4.187.41.111.146.sslip.io"
+URL = "https://susmetria.fture.tech"
 FONTES = {"arial": "/System/Library/Fonts/Supplemental/Arial.ttf", "arialb": "/System/Library/Fonts/Supplemental/Arial Bold.ttf"}
 MEDIDA = {k: pymupdf.Font(fontfile=v) for k, v in FONTES.items()}
 NAVY, BRANCO, AZUL, VERMELHO = (1 / 255, 15 / 255, 64 / 255), (1, 1, 1), (166 / 255, 225 / 255, 1), (1, 77 / 255, 51 / 255)
@@ -157,15 +157,16 @@ caixa((1642, 2552, 2270, 2740),
       f"A interpretação considera coorte selecionada e associação, não causalidade.", 28, BRANCO, min_tam=18)
 
 # ---- modelos preditivos (espaço livre do cartão 2)
-caixa_fundo = pymupdf.Rect(112, 1968, 760, 2112)
+caixa_fundo = pymupdf.Rect(112, 1960, 760, 2116)
 forma = pg.new_shape()
 forma.draw_rect(caixa_fundo, radius=0.08)
 forma.finish(fill=(234 / 255, 245 / 255, 252 / 255), color=None)
 forma.commit()
-linha(130, 1978, "Modelos preditivos (treino 2023, teste 2024)", 25, NAVY, "arialb")
-linha(130, 2018, f"Regressão logística: AUC {d3(ML['Regressão logística']['auc'])} (IC 95% {d3(ML['Regressão logística']['auc_ic'][0])}–{d3(ML['Regressão logística']['auc_ic'][1])})", 22, NAVY)
-linha(130, 2048, f"Random Forest: {d3(ML['Random Forest']['auc'])} · XGBoost: {d3(ML['XGBoost']['auc'])}", 22, NAVY)
-linha(130, 2078, "Desempenho modesto; não serve para decisão individual.", 22, NAVY)
+linha(130, 1968, "Modelos preditivos (treino 2023, teste 2024)", 25, NAVY, "arialb")
+linha(130, 2002, f"Regressão logística: AUC {d3(ML['Regressão logística']['auc'])} (IC 95% {d3(ML['Regressão logística']['auc_ic'][0])}–{d3(ML['Regressão logística']['auc_ic'][1])})", 22, NAVY)
+linha(130, 2030, f"Random Forest: {d3(ML['Random Forest']['auc'])} · XGBoost: {d3(ML['XGBoost']['auc'])}", 22, NAVY)
+linha(130, 2058, "AUC não é % de acerto (0,5 = acaso): separa pouco os grupos.", 22, NAVY)
+linha(130, 2084, "Desempenho modesto; não serve para decisão individual.", 22, NAVY)
 
 # ---- fonte dos dados (exigência dos Termos de Uso)
 limpar_ref = achar("Oliveira et al. 2026. doi:10.1002/pds.70391.")
