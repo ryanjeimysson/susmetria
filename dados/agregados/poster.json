@@ -294,6 +294,180 @@
    }
   ]
  },
+ "motivo_reinternacao_sens": {
+  "total": 2811,
+  "grupos": {
+   "Insuficiência cardíaca (I50)": {
+    "n": 1254,
+    "pct": 0.44610458911419426
+   },
+   "Outros": {
+    "n": 668,
+    "pct": 0.2376378512984703
+   },
+   "Isquemia coronariana (I20–I25)": {
+    "n": 218,
+    "pct": 0.07755247242974031
+   },
+   "Pneumonia/infecção respiratória (J09–J18, J20–J22)": {
+    "n": 157,
+    "pct": 0.05585200996086802
+   },
+   "Infecção urinária/sepse (N10, N39.0, A40–A41)": {
+    "n": 156,
+    "pct": 0.05549626467449306
+   },
+   "Doença renal (N17–N19)": {
+    "n": 107,
+    "pct": 0.03806474564212024
+   },
+   "Arritmia (I47–I49)": {
+    "n": 95,
+    "pct": 0.03379580220562078
+   },
+   "DPOC exacerbada (J44)": {
+    "n": 51,
+    "pct": 0.01814300960512273
+   },
+   "AVC (I60–I69)": {
+    "n": 44,
+    "pct": 0.015652792600498042
+   },
+   "Diabetes (E10–E14)": {
+    "n": 34,
+    "pct": 0.012095339736748489
+   },
+   "Hipertensão (I10–I15)": {
+    "n": 27,
+    "pct": 0.0096051227321238
+   }
+  },
+  "outros_top": [
+   {
+    "cid": "K92",
+    "nome": "Melena",
+    "n": 27,
+    "pct": 0.0096051227321238
+   },
+   {
+    "cid": "I05",
+    "nome": "Estenose mitral",
+    "n": 19,
+    "pct": 0.006759160441124155
+   },
+   {
+    "cid": "J90",
+    "nome": "Derrame pleural não classificado em outra parte",
+    "n": 17,
+    "pct": 0.006047669868374244
+   },
+   {
+    "cid": "J96",
+    "nome": "Insuficiência respiratória aguda",
+    "n": 16,
+    "pct": 0.005691924581999288
+   },
+   {
+    "cid": "I35",
+    "nome": "Estenose (da valva) aórtica",
+    "n": 16,
+    "pct": 0.005691924581999288
+   },
+   {
+    "cid": "R57",
+    "nome": "Choque cardiogênico",
+    "n": 16,
+    "pct": 0.005691924581999288
+   }
+  ]
+ },
+ "motivo_internacao_previa_sens": {
+  "total": 11472,
+  "grupos": {
+   "Outros": {
+    "n": 3871,
+    "pct": 0.3374302649930265
+   },
+   "Isquemia coronariana (I20–I25)": {
+    "n": 2164,
+    "pct": 0.1886331938633194
+   },
+   "Insuficiência cardíaca (I50)": {
+    "n": 1860,
+    "pct": 0.16213389121338911
+   },
+   "Pneumonia/infecção respiratória (J09–J18, J20–J22)": {
+    "n": 940,
+    "pct": 0.08193863319386332
+   },
+   "Arritmia (I47–I49)": {
+    "n": 522,
+    "pct": 0.045502092050209206
+   },
+   "Doença renal (N17–N19)": {
+    "n": 495,
+    "pct": 0.043148535564853555
+   },
+   "Infecção urinária/sepse (N10, N39.0, A40–A41)": {
+    "n": 433,
+    "pct": 0.03774407252440725
+   },
+   "DPOC exacerbada (J44)": {
+    "n": 344,
+    "pct": 0.0299860529986053
+   },
+   "AVC (I60–I69)": {
+    "n": 327,
+    "pct": 0.02850418410041841
+   },
+   "Diabetes (E10–E14)": {
+    "n": 327,
+    "pct": 0.02850418410041841
+   },
+   "Hipertensão (I10–I15)": {
+    "n": 189,
+    "pct": 0.01647489539748954
+   }
+  },
+  "outros_top": [
+   {
+    "cid": "K92",
+    "nome": "Melena",
+    "n": 138,
+    "pct": 0.01202928870292887
+   },
+   {
+    "cid": "I05",
+    "nome": "Estenose mitral",
+    "n": 76,
+    "pct": 0.006624825662482566
+   },
+   {
+    "cid": "A46",
+    "nome": "Erisipela",
+    "n": 73,
+    "pct": 0.006363319386331939
+   },
+   {
+    "cid": "I80",
+    "nome": "Flebite e tromboflebite dos membros inferiores, não especificada",
+    "n": 72,
+    "pct": 0.006276150627615063
+   },
+   {
+    "cid": "C50",
+    "nome": "Neoplasia maligna da mama, não especificada",
+    "n": 71,
+    "pct": 0.0061889818688981866
+   },
+   {
+    "cid": "I74",
+    "nome": "Embolia e trombose de outras artérias",
+    "n": 69,
+    "pct": 0.006014644351464435
+   }
+  ]
+ },
  "primeiro_evento_base": "2022-01-01",
  "regiao_nao_informada": 0,
  "ajustado": {

@@ -109,14 +109,23 @@ def grupo_cid(cid):
 NOME_CID = lin.assign(c3=lin["cidpri"].str[:3]).dropna(subset=["nm_cidpri"]).drop_duplicates("c3").set_index("c3")["nm_cidpri"]
 
 
-def motivos(serie):
-    cont = serie.map(grupo_cid).value_counts()
+def grupo_cid_sens(cid):
+    """Sensibilidade sugerida pela mentoria: J81 e I42 em IC, I44 em arritmia (I44–I49), A49 em infecção."""
+    c3 = str(cid)[:3]
+    if c3 in ("J81", "I42"): return "Insuficiência cardíaca (I50)"
+    if c3 == "I44": return "Arritmia (I47–I49)"
+    if c3 == "A49": return "Infecção urinária/sepse (N10, N39.0, A40–A41)"
+    return grupo_cid(cid)
+
+
+def motivos(serie, agrupar=grupo_cid):
+    cont = serie.map(agrupar).value_counts()
     tot = int(cont.sum())
     # menos de 10 vai para "Outros" (supressão)
     peq = cont[(cont < 10) & (cont.index != "Outros")]
     cont = cont.drop(peq.index)
     cont["Outros"] = cont.get("Outros", 0) + peq.sum()
-    outros = serie[serie.map(grupo_cid) == "Outros"].str[:3].value_counts()
+    outros = serie[serie.map(agrupar) == "Outros"].str[:3].value_counts()
     outros = outros[outros >= 10].head(6)
     return {"total": tot, "grupos": {k: {"n": int(v), "pct": float(v / tot)} for k, v in cont.items()},
             "outros_top": [{"cid": k, "nome": str(NOME_CID.get(k, "")), "n": int(v), "pct": float(v / tot)} for k, v in outros.items()]}
@@ -166,6 +175,8 @@ saida = {
                   for g, m in [("0", c["previas"] == 0), ("1", c["previas"] == 1), ("2+", c["previas"] >= 2)]},
     "motivo_reinternacao": motivos(motivo_volta),
     "motivo_internacao_previa": motivos(motivo_prev),
+    "motivo_reinternacao_sens": motivos(motivo_volta, grupo_cid_sens),
+    "motivo_internacao_previa_sens": motivos(motivo_prev, grupo_cid_sens),
     "primeiro_evento_base": str(lin["entrada"].min().date()),
     "regiao_nao_informada": int((c["regiao"] == "Não informada").sum()), "ajustado": ajust,
 }
