@@ -1,0 +1,87 @@
+[
+ {
+  "id": "abertura",
+  "imagem": null,
+  "ini": 0.3,
+  "fim": 9.25,
+  "destaque": "",
+  "legenda": "O SUSmetria é um painel sobre reinternação de pacientes com insuficiência cardíaca no SUS, feito com dados de mundo real de quase 21 mil adultos.",
+  "capa": {
+   "titulo": "Insuficiência cardíaca · reinternação em 30 dias",
+   "sub": "Dashboard com dados de mundo real do SUS"
+  }
+ },
+ {
+  "id": "visao",
+  "imagem": "visao.png",
+  "de": 0,
+  "ate": 360,
+  "ini": 10.3,
+  "fim": 23.1,
+  "destaque": "14,4% voltam em 30 dias",
+  "legenda": "Na Visão Geral ficam os indicadores principais: 14,4% voltam ao hospital em até 30 dias. Os filtros por idade, sexo e região funcionam um por vez, para proteger os grupos pequenos."
+ },
+ {
+  "id": "perfis",
+  "imagem": "perfis.png",
+  "de": 0,
+  "ate": 936,
+  "ini": 24.15,
+  "fim": 29.05,
+  "destaque": "Quem tem mais risco",
+  "legenda": "Em Perfis, vemos quem tem mais risco, como quem já tinha sido internado no ano anterior."
+ },
+ {
+  "id": "trajetorias",
+  "imagem": "trajetorias.png",
+  "de": 0,
+  "ate": 396,
+  "ini": 29.95,
+  "fim": 35.9,
+  "destaque": "Por que voltam",
+  "legenda": "Trajetórias mostra o caminho do paciente antes e depois da alta, e por que ele volta."
+ },
+ {
+  "id": "mapa",
+  "imagem": "mapa.png",
+  "de": 0,
+  "ate": 144,
+  "ini": 37.0,
+  "fim": 41.45,
+  "destaque": "Variação regional",
+  "legenda": "A Variação regional compara estados e regiões, sempre com intervalo de confiança."
+ },
+ {
+  "id": "preditiva",
+  "imagem": "preditiva.png",
+  "de": 0,
+  "ate": 540,
+  "ini": 42.1,
+  "fim": 48.65,
+  "destaque": "AUC 0,58",
+  "legenda": "Na parte preditiva, os modelos tiveram desempenho modesto, e mostramos isso com transparência.",
+  "posDestaque": "baixo"
+ },
+ {
+  "id": "metodologia",
+  "imagem": "metodologia.png",
+  "de": 0,
+  "ate": 120,
+  "ini": 49.65,
+  "fim": 58.45,
+  "destaque": "Definições e limites",
+  "legenda": "E, por fim, a Metodologia explica cada definição e cada limite. O objetivo é apoiar os gestores a cuidar melhor desses pacientes depois da alta."
+ },
+ {
+  "id": "fim",
+  "imagem": null,
+  "ini": 58.7,
+  "fim": 60.39,
+  "destaque": "",
+  "legenda": "Muito obrigada pela atenção de todos.",
+  "capa": {
+   "titulo": "Evidência para cuidar melhor depois da alta",
+   "sub": "Equipe SUSmetria"
+  }
+ }
+]

@@ -9,3 +9,10 @@ web/dist/
 __pycache__/
 .DS_Store
 .claude/
+
+# Video (Remotion): so o codigo-fonte; audios e dependencias ficam fora
+video/node_modules/
+video/public/
+video/out/
+entrega/SUSmetria_Video.mp4
+entrega/transcricao_mentoria.txt

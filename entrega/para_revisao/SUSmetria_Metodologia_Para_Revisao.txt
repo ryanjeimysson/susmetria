@@ -1,0 +1,92 @@
+SUSmetria — material metodológico para revisão
+
+Tema: reinternação em até 30 dias após internação por insuficiência cardíaca (CID-10 I50)
+Base: Nexus Cardiometabólico (Precision Data, versão 2026.11), Study-a-thon Dasa Brasil 2026
+Desenho: coorte retrospectiva, dados vinculados por patient_id (SIH/SUS e SIA/SUS)
+
+1. Pergunta de pesquisa
+Quais características demográficas, comorbidades registradas e padrões prévios de utilização se associam à reinternação por qualquer causa em até 30 dias após a alta de adultos internados por insuficiência cardíaca?
+
+2. Elegibilidade
+- Primeira internação por I50 (ou subcategoria) de cada paciente, com entrada entre 01/01/2023 e 31/12/2024 (internação de referência).
+- Adultos (≥18 anos), com idade e datas válidas.
+- Alta com vida; mínimo de 30 dias de acompanhamento após a alta (limite dos dados: 01/12/2025).
+- Histórico de 365 dias antes da internação de referência (internações no SIH; acompanhamento no SIA).
+
+Fluxo: 20,960 pacientes com I50 → exclui 1,425 óbitos na internação e 2 sem 30 dias de observação → 19,533 analisados; 2,811 com reinternação.
+(Contagens com ponto como separador de milhar.)
+
+3. Desfecho
+Nova internação por qualquer causa entre 2 e 30 dias após a alta. Entradas com até 1 dia de intervalo após a alta contam como a mesma internação (transferência). Contados atendimento_id distintos, base sih_sp.
+Resultado: 14.4% (IC 95% 13.9–14.9).
+
+4. Exposições / covariáveis
+Idade, sexo, região, ano da internação. Histórico de 365 dias separado por fonte, porque o CID principal muda de sentido:
+- Internação prévia (SIH): CID principal = motivo de uma internação. Número de internações e internação prévia por grupo clínico.
+- Acompanhamento especializado (SIA): CID principal = justificativa de cobrança de procedimento ou remédio de alto custo (ex.: N18 da diálise, I50 da dispensação de sacubitril). Entra como sim/não por grupo, não como contagem (a APAC mensal infla).
+Grupos: tabela clínica de 12 grupos de CID-10, mutuamente exclusivos, fechada antes da análise (arquivo Tabela_Grupos_CID.txt). Só diagnóstico principal; o secundário vem vazio na base.
+
+5. Plano de análise
+- Descrição por grupos (sem retorno x com retorno), intervalos de Wilson de 95%.
+- Modelo principal: regressão logística ajustada (idade, sexo, ano, região, internação prévia ≥1 [SIH], acompanhamento DM/HAS/DIC [SIA]), OR com IC 95% (IRLS).
+- Modelo por grupo: idade, sexo, ano, região + internação prévia por grupo (SIH) + acompanhamento por grupo (SIA), grupos com 50+ expostos.
+- Motivo da reinternação: só descritivo (não entra como preditor).
+- Modelos preditivos: regressão logística, Random Forest, XGBoost; treino 2023, teste 2024 (pacientes distintos); AUC com IC por reamostragem, AUPRC, Brier, calibração, SHAP.
+- Privacidade: apenas dados agregados; células com menos de 10 pessoas suprimidas (com supressão complementar).
+
+6. Resultados principais
+- Internação prévia (SIH): 18.6% x 11.9% (OR bruto 1.69; OR ajustado 1.66, IC 95% 1.53–1.80).
+
+  Fator (modelo principal) | OR ajustado | IC 95%
+  Idade (a cada 10 anos) | 0.95 | 0.92–0.98
+  Sexo feminino | 0.90 | 0.83–0.98
+  Internada em 2024 | 1.03 | 0.95–1.12
+  Região Norte (ref. Sudeste) | 0.88 | 0.68–1.13
+  Região Nordeste (ref. Sudeste) | 0.84 | 0.73–0.96
+  Região Centro-Oeste (ref. Sudeste) | 1.00 | 0.84–1.19
+  Região Sul (ref. Sudeste) | 1.20 | 1.09–1.32
+  Internação prévia (≥1) | 1.66 | 1.53–1.80
+  Acompanhamento DM (SIA) | 1.26 | 1.03–1.53
+  Acompanhamento HAS (SIA) | 0.93 | 0.73–1.18
+  Acompanhamento DIC (SIA) | 1.11 | 0.99–1.25
+
+  Histórico por grupo | Fonte | Pacientes | Reinternação | OR ajustado (modelo por grupo)
+  Insuficiência cardíaca | SIH | 1254 | 21.1% | 1.58 (1.36–1.84)
+  Insuficiência cardíaca | SIA | 2441 | 16.5% | 1.11 (0.98–1.25)
+  Síndrome edemigênica | SIH | 474 | 25.1% | 1.72 (1.37–2.15)
+  Síndrome edemigênica | SIA | 563 | 20.6% | 1.27 (1.02–1.58)
+  Infecciosas | SIH | 1526 | 20.8% | 1.50 (1.31–1.72)
+  Infecciosas | SIA | 1174 | 15.9% | 1.03 (0.88–1.22)
+  Coronariana | SIH | 1799 | 19.1% | 1.38 (1.21–1.58)
+  Coronariana | SIA | 2430 | 16.8% | 1.14 (1.01–1.29)
+  Arritmias e condução | SIH | 490 | 17.1% | 1.23 (0.97–1.57)
+  Arritmias e condução | SIA | 578 | 15.2% | 1.07 (0.84–1.35)
+  Valvopatias | SIH | 167 | 9.0% | 0.59 (0.35–1.01)
+  Valvopatias | SIA | 284 | 13.7% | 1.07 (0.75–1.51)
+  Hipertensão | SIH | 125 | 24.0% | 1.70 (1.12–2.59)
+  Hipertensão | SIA | 594 | 13.5% | 0.90 (0.71–1.15)
+  Diabetes e complicações | SIH | 274 | 23.4% | 1.72 (1.29–2.30)
+  Diabetes e complicações | SIA | 744 | 17.1% | 1.21 (0.99–1.48)
+  Sangramento | SIH | 63 | 17.5% | 1.28 (0.67–2.47)
+  Sangramento | SIA | <10 (suprimido)
+  Cerebrovascular | SIH | 344 | 18.3% | 1.29 (0.97–1.72)
+  Cerebrovascular | SIA | 248 | 16.9% | 1.11 (0.78–1.57)
+  Tromboembolismo | SIH | 107 | 21.5% | 1.33 (0.83–2.14)
+  Tromboembolismo | SIA | 68 | 27.9% | 2.00 (1.15–3.45)
+  DPOC | SIH | 264 | 19.7% | 1.31 (0.95–1.79)
+  DPOC | SIA | 345 | 18.6% | 1.22 (0.92–1.62)
+
+- Motivo da reinternação (grupos clínicos): Insuficiência cardíaca 43.9%, Outros 17.4%, Infecciosas 13.8%, Coronariana 7.8%, Síndrome edemigênica 4.8%, Arritmias e condução 3.8%, Valvopatias 1.9%, Cerebrovascular 1.8%, DPOC 1.7%, Diabetes e complicações 1.2%, Tromboembolismo 0.7%, Hipertensão 0.6%, Sangramento 0.6%.
+- Modelos (teste 2024): regressão logística AUC 0.582; Random Forest 0.581; XGBoost 0.578. Desempenho modesto, esperado em dados administrativos; não serve para decisão individual. Validação temporal interna, não externa.
+
+7. Limitações
+Coorte selecionada (exige registros repetidos), não representa todo o SUS; atenção básica fora; sub-registro de diagnósticos (ausência de registro não é ausência de doença); óbitos após a alta e internações fora da cobertura não identificados; sem exames nem gravidade clínica; associações não são causais; não foram feitos testes de hipótese além dos IC; algumas variáveis (raça, UF, UTI, tempo de internação) não entraram na regressão. SIA da coorte é dominado por diálise, oncologia e remédio de alto custo (a Nexus pareia sobretudo alta complexidade): mostra quem é tratado no SUS especializado, não prevalência. Síndrome edemigênica é limitação declarada: o edema pode ser cardíaco, renal ou de volemia, e o grupo reflete o CID declarado, não um esclarecimento diagnóstico.
+
+8. Pontos em que gostaríamos de opinião
+1. Janela de 2 a 30 dias e fusão de entradas com até 1 dia (transferências).
+2. Exclusão de óbito hospitalar sem tratar óbito como risco competitivo.
+3. Faltam testes (qui-quadrado, Mann-Whitney) e covariáveis; vale incluir?
+4. Uso de coorte de 2023 para treino e 2024 para teste como validação.
+
+Dashboard (agregados): https://susmetria.fture.tech
+Fonte: Oliveira JCB et al. Pharmacoepidemiol Drug Saf. 2026;35(6):e70391. doi:10.1002/pds.70391

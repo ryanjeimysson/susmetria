@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUSmetria · Pôster · Study-a-thon 2026</title>
+<style>
+  :root { --navy:#010F40; --ceu:#A6E1FF; --fundo:#A9DDF7; --claro:#EAF5FC; --vermelho:#FF4D33; --azul:#1460E6; --rosa:#FFF1EC; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fundo); color:var(--navy); font:16px/1.4 Arial, Helvetica, sans-serif; }
+  .poster { max-width:1240px; margin:0 auto; background:var(--fundo); }
+  header { background:var(--navy); color:#fff; padding:40px 44px 34px; position:relative; }
+  .etiqueta { color:var(--vermelho); font-weight:700; font-size:14px; }
+  h1 { font-size:34px; line-height:1.2; margin:14px 0 34px; }
+  .autores { font-size:17px; } .afil { color:var(--ceu); font-size:13px; margin-top:6px; }
+  .onda { position:absolute; right:44px; bottom:34px; display:flex; gap:3px; align-items:center; height:44px; }
+  .onda i { width:2px; background:var(--ceu); border-radius:2px; } .onda i.r { background:var(--vermelho); }
+  .conteudo { padding:30px 44px 36px; }
+  .mensagem { background:#fff; border-radius:14px; padding:22px 26px; display:flex; gap:22px; align-items:flex-start; margin-bottom:28px; }
+  .alerta { flex:none; width:58px; height:58px; border-radius:50%; background:var(--vermelho); color:#fff; display:grid; place-items:center; font:700 30px Arial; }
+  .mensagem em { font-style:normal; color:var(--vermelho); font-weight:700; } .mensagem p { margin:4px 0 0; font-weight:700; font-size:16px; }
+  .grade { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; align-items:start; }
+  .col { display:flex; flex-direction:column; gap:28px; }
+  section { background:#fff; border-radius:14px; padding:22px 22px 24px; }
+  h2 { display:flex; align-items:center; gap:12px; font-size:22px; margin:0 0 16px; }
+  h2 b { width:38px; height:38px; border-radius:50%; background:var(--navy); color:#fff; display:grid; place-items:center; font-size:16px; flex:none; }
+  .escuro { background:var(--navy); color:#fff; } .escuro h2 b { background:var(--vermelho); }
+  p { margin:0 0 8px; font-size:14.5px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:14px 0; }
+  .kpi { background:var(--navy); color:#fff; border-radius:8px; padding:8px 10px 10px; font-size:12px; }
+  .kpi b { display:block; color:var(--ceu); font-size:22px; margin-top:12px; }
+  .bloco { background:var(--claro); border-radius:10px; padding:12px 14px; margin-top:14px; }
+  .bloco h3 { font-size:15px; margin:0 0 8px; }
+  .bloco p { font-size:13.5px; margin:0 0 6px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th { text-align:left; padding:3px 0 6px; } td { padding:5px 0; }
+  td small { font-size:10.5px; }
+  p.nota, .bloco p.nota, .lista p.nota { font-size:11px; margin-top:6px; }
+  .modelos { font-size:11.5px; line-height:1.4; margin-top:10px; } .modelos b { font-size:12.5px; }
+  .sintese { background:var(--rosa); } .sintese h3 { color:var(--vermelho); }
+  .lista p { margin:0 0 6px; font-size:14.5px; }
+  .barra { display:grid; grid-template-columns:100px 1fr; gap:2px 10px; margin-top:10px; font-size:12.5px; align-items:center; }
+  .barra div { display:flex; align-items:center; gap:6px; }
+  .barra i { height:16px; background:var(--azul); } .barra.alta i { background:var(--vermelho); }
+  .barra b { font-size:14px; white-space:nowrap; } .barra small { grid-column:2; font-size:10.5px; }
+  .grafico h3 { font-size:14.5px; margin:16px 0 4px; }
+  .refs { font-size:11px; line-height:1.35; }
+  a { color:inherit; }
+  footer { background:var(--navy); color:#fff; padding:22px 44px; font-size:13px; }
+  @media (max-width:980px) { .grade { grid-template-columns:1fr; } .onda { display:none; } h1 { font-size:26px; } }
+</style>
+</head>
+<body>
+<div class="poster">
+  <header>
+    <div class="etiqueta">STUDY-A-THON 2026 · TIME 15 — SUSmetria</div>
+    <h1>Reinternação em 30 dias após internação por insuficiência cardíaca: internação prévia como marcador de risco na coorte Nexus</h1>
+    <div class="autores">Ryan Jeimysson e Isabelly Viana</div>
+    <div class="afil">FIAP · Dados: Nexus Cardiometabólico, versão 2026.11</div>
+    <div class="onda"><i class="" style="height:10px"></i><i class="" style="height:16px"></i><i class="" style="height:26px"></i><i class="" style="height:12px"></i><i class="" style="height:30px"></i><i class="" style="height:18px"></i><i class="" style="height:8px"></i><i class="" style="height:22px"></i><i class="" style="height:36px"></i><i class="" style="height:14px"></i><i class="" style="height:20px"></i><i class="" style="height:28px"></i><i class="" style="height:12px"></i><i class="" style="height:18px"></i><i class="" style="height:40px"></i><i class="" style="height:10px"></i><i class="" style="height:24px"></i><i class="" style="height:16px"></i><i class="" style="height:30px"></i><i class="" style="height:12px"></i><i class="" style="height:20px"></i><i class="" style="height:34px"></i><i class="" style="height:14px"></i><i class="" style="height:22px"></i><i class="r" style="height:44px"></i><i class="" style="height:18px"></i><i class="" style="height:12px"></i><i class="" style="height:26px"></i><i class="" style="height:16px"></i><i class="" style="height:32px"></i><i class="" style="height:10px"></i><i class="" style="height:22px"></i><i class="" style="height:18px"></i><i class="" style="height:28px"></i><i class="" style="height:12px"></i><i class="" style="height:36px"></i><i class="" style="height:20px"></i><i class="" style="height:14px"></i><i class="" style="height:26px"></i><i class="" style="height:10px"></i><i class="" style="height:30px"></i><i class="" style="height:16px"></i><i class="" style="height:22px"></i><i class="" style="height:12px"></i><i class="" style="height:18px"></i></div>
+  </header>
+
+  <div class="conteudo">
+    <div class="mensagem"><div class="alerta">!</div><div><em>Mensagem principal</em>
+      <p>14,4% de 19.533 adultos com alta após internação por IC tiveram reinternação registrada em 30 dias.
+      Quem internou no ano anterior reinternou mais (18,6% vs 11,9%; OR ajustado 1,66; IC 95% 1,53–1,80):
+      um grupo de maior risco, provavelmente com doença mais avançada.</p></div></div>
+
+    <div class="grade">
+      <div class="col">
+        <section><h2><b>1</b>Contexto</h2>
+          <p>Registros vinculados do SIA/SUS e do SIH/SUS mostram o histórico antes da internação por IC e os retornos após a alta. Este estudo investigou perfis associados à reinternação.</p>
+        </section>
+        <section><h2><b>2</b>Pergunta de pesquisa</h2>
+          <p>Quais características demográficas, comorbidades registradas e padrões prévios de utilização estão associados à reinternação por qualquer causa em até 30 dias após a alta de adultos internados por insuficiência cardíaca na coorte Nexus?</p>
+        </section>
+        <section><h2><b>3</b>Dados e métodos</h2>
+          <p>Coorte retrospectiva (SIA/SIH vinculados por patient_id). Inclusão: primeira internação por I50 em 2023–2024, adultos, alta viva e 30 dias de observação.
+          Histórico: 365 dias antes (base desde 01/01/2022). Desfecho: nova internação por qualquer causa 2–30 dias após a alta (≤1 dia = mesma internação).
+          Internação prévia: SIH; acompanhamento: SIA (sim/não). Análise: IC 95% (Wilson), RR, regressão logística; CID principal em 12 grupos clínicos pré-definidos (OPTIMIZE-HF³).
+          Modelos: RL, Random Forest e XGBoost (treino 2023, teste 2024). Só dados agregados; células &lt;10 suprimidas.</p>
+        </section>
+      </div>
+
+      <div class="col">
+        <section><h2><b>4</b>Resultados</h2>
+          <p>Adultos com alta viva, 2023–2024.</p>
+          <div class="kpis">
+            <div class="kpi">Coorte final<b>19.533</b></div>
+            <div class="kpi">Reinternação ≤ 30 dias<b>14,4%</b></div>
+            <div class="kpi">Idade mediana<b>66</b></div>
+          </div>
+          <div class="bloco"><h3>1&nbsp; Seleção dos pacientes</h3>
+            <p>Pacientes com internação por I50: 20.960</p>
+            <p style="font-size:12px">Excluídos: 1.427 — óbito durante a internação (1.425); menos de 30 dias de observação (2)</p>
+            <p>População final com alta viva: 19.533</p>
+            <p>Com reinternação em 30 dias: 2.811</p>
+          </div>
+          <div class="bloco"><h3>2&nbsp; Comparação entre grupos</h3>
+            <table><thead><tr><th>Característica</th><th>Sem retorno</th><th>Com retorno</th></tr></thead><tbody><tr><td>Pacientes (n)</td><td>16.722</td><td>2.811</td></tr><tr><td>Idade mediana</td><td>66</td><td>66</td></tr><tr><td>Sexo feminino (%)</td><td>47,7 <small>(47,0–48,5)</small></td><td>45,2 <small>(43,3–47,0)</small></td></tr><tr><td>Acomp. DM (SIA)* (%)</td><td>3,7 <small>(3,4–4,0)</small></td><td>4,5 <small>(3,8–5,3)</small></td></tr><tr><td>Acomp. HAS (SIA)* (%)</td><td>3,1 <small>(2,8–3,3)</small></td><td>2,8 <small>(2,3–3,5)</small></td></tr><tr><td>Acomp. DIC (SIA)* (%)</td><td>12,1 <small>(11,6–12,6)</small></td><td>14,5 <small>(13,3–15,9)</small></td></tr><tr><td>Int. prévia ≥1 (SIH)</td><td>34,8 <small>(34,1–35,5)</small></td><td>47,4 <small>(45,6–49,3)</small></td></tr></tbody></table>
+            <p class="nota">% (IC 95% Wilson). *SIA em 365 d, sim/não: não é prevalência.</p>
+          </div>
+          <div class="bloco"><h3>3&nbsp; Associações ajustadas e modelos</h3>
+            <p>Internação prévia (≥1, SIH): OR ajustado 1,66 (IC 95% 1,53–1,80), por idade, sexo, DM/HAS/DIC (SIA), região e ano. Por grupo (SIH): IC 1,58; edema 1,72; infecção 1,50; DIC 1,38.</p>
+            <div class="modelos"><b>Modelos preditivos (treino 2023, teste 2024)</b><br>
+              Regressão logística: AUC 0,582 (IC 95% 0,566–0,602)<br>
+              RF 0,581 · XGBoost 0,578 · só internação prévia 0,560<br>
+              Calibração: Brier 0,121 (sem modelo 0,123).<br>
+              AUC 0,5 = acaso: modesta; não serve para decisão individual.</div>
+          </div>
+          <div class="bloco sintese"><h3>Síntese dos achados</h3>
+            <p>Diferença absoluta de 6,7 p.p. (RR bruto 1,56); gradiente 0/1/2+ com RR 1,33 e 1,97;
+            43,9% das reinternações foram por IC; AUC 0,582 (modesta).</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="lista grafico"><h2><b>5</b>Retrato da afecção</h2>
+          <p>INSUFICIÊNCIA CARDÍACA</p><p>CID-10 I50 e subcategorias</p><p>Acompanhamento SIA (sim/não, 365 d)</p>
+          <p>Diabetes: E10–E14, E16.0–E16.2</p><p>Hipertensão: I10, I12, I15</p><p>Coronariana: I20–I25</p>
+          <h3>Reinternação em 30 dias por número de internações prévias (SIH, 365 dias)</h3>
+          <div class="barra"><span>Nenhuma</span>
+      <div><i style="width:38.0%"></i><b>11,9%</b></div>
+      <small>n = 12.379 · IC 95% 11,4–12,5</small></div><div class="barra"><span>Uma</span>
+      <div><i style="width:50.5%"></i><b>15,9%</b></div>
+      <small>n = 4.587 · IC 95% 14,8–17,0 · RR 1,33</small></div><div class="barra alta"><span>Duas ou mais</span>
+      <div><i style="width:75.0%"></i><b>23,6%</b></div>
+      <small>n = 2.567 · IC 95% 22,0–25,2 · RR 1,97</small></div>
+          <p class="nota" style="margin-top:12px">Associação, não causa (IC 95% de Wilson; RR contra nenhuma). Dashboard interativo: <a href="https://susmetria.fture.tech">https://susmetria.fture.tech</a></p>
+        </section>
+        <section><h2><b>6</b>Discussão e limitações</h2>
+          <p>Reinternações: IC 43,9%, infecção 13,8%, coronariana 7,8%, edema 4,8% (cardíaco, renal ou volêmico); no Medicare, IC 35,2%¹.
+          SIA é cobrança de alta complexidade, não prevalência (BREATHE: HAS 70,8%, DM 34%²).
+          Sem SIM, óbito após a alta conta como sem reinternação: 14,4% tende a estar subestimado.
+          A Nexus é coorte selecionada; diferenças regionais podem refletir o pareamento.</p>
+        </section>
+        <section class="escuro"><h2><b>7</b>Conclusão</h2>
+          <p>14,4% tiveram reinternação registrada em 30 dias. Quem já vinha internando é o grupo de maior risco
+          (23,6% com 2+ internações prévias vs 11,9%), o que sugere um marcador de gravidade, não uma causa.
+          Os modelos discriminaram pouco (AUC 0,582). Que dados (motivo das internações, gravidade clínica, seguimento ambulatorial) elevariam essa discriminação?</p>
+        </section>
+        <section><h2><b>8</b>Referências</h2>
+          <p class="refs">Precision Data. Guia Nexus Cardiometabólico, v. 2026.11. Oliveira JCB et al. Pharmacoepidemiol Drug Saf 2026;35(6):e70391. doi:10.1002/pds.70391.
+          ¹Dharmarajan K et al. JAMA 2013;309(4):355-63. doi:10.1001/jama.2012.216476. ²Albuquerque DC et al. Arq Bras Cardiol 2015;104(6):433-42. doi:10.5935/abc.20150031.
+          ³Fonarow GC et al. Arch Intern Med 2008;168(8):847-54. doi:10.1001/archinte.168.8.847.
+          Dados: Nexus Cardiometabólico — Study a thon Dasa Brasil 2026, Precision Data, versão 2026.11, sob Termos de Uso de Dados v1.0.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+  <footer>Study-a-thon 2026 · Dados públicos do DATASUS</footer>
+</div>
+</body>
+</html>
